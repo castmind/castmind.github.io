@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星思 CastMind</title>
+  <script>
+    if (window.location.pathname === "/castmind" || window.location.pathname === "/castmind/") {
+      const destination = new URL("/", window.location.origin);
+      destination.search = window.location.search;
+      destination.hash = window.location.hash;
+      window.location.replace(destination.href);
+    }
+  </script>
+</head>
+<body>
+  <p>页面已迁移至 <a href="/">castmind.github.io</a>。</p>
+</body>
+</html>
