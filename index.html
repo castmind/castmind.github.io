@@ -1,16 +1,2361 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>星思 CastMind</title>
-  <link rel="canonical" href="https://castmind.github.io/castmind/">
-  <script>
-    location.replace("https://castmind.github.io/castmind/" + location.search + location.hash);
-  </script>
-  <meta http-equiv="refresh" content="0; url=https://castmind.github.io/castmind/">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星思CastMind — 情境认知的时序推演基础模型</title>
+  <link rel="canonical" href="https://castmind.github.io/" />
+  <meta property="og:url" content="https://castmind.github.io/" />
+  <meta name="description" content="中国科学技术大学认知智能全国重点实验室 AGI 研究组推出的开源项目，结合历史序列和外部情境，推演未来变化。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="星思CastMind-时序推演大模型" />
+  <meta property="og:title" content="星思CastMind — 情境认知的时序推演基础模型" />
+  <meta property="og:description" content="中国科学技术大学认知智能全国重点实验室 AGI 研究组推出的开源项目，结合历史序列和外部情境，推演未来变化。" />
+  <link rel="icon" href="./favicon.ico?v=2" type="image/x-icon" sizes="16x16 32x32 48x48" />
+  <style>
+    :root {
+      --bg-page: #f8fafd;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f5fc;
+      --bg-code: #0b1628;
+      --bg-dark-panel: #0f2342;
+      --navy-900: #0b2242;
+      --navy-800: #12335e;
+      --blue-600: #1d63dc;
+      --blue-500: #2b7de9;
+      --blue-300: #92c5ff;
+      --blue-100: #e0edff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #5b6b81;
+      --border-light: #e2e8f0;
+      --border-blue: #cbdcf7;
+      --shadow-sm: 0 1px 3px rgba(11, 34, 66, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 34, 66, 0.08);
+      --shadow-lg: 0 18px 42px rgba(11, 34, 66, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 67px; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--blue-600); outline-offset: 3px; }
+    button, summary { touch-action: manipulation; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ===== Top Navigation ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      display: block;
+      height: clamp(40px, 4vw, 52px);
+      width: auto;
+      mix-blend-mode: multiply;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+    html[lang="en"] .nav-links { column-gap: 14px; }
+    .nav-links > li > a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+    .nav-links > li > a:hover {
+      color: var(--blue-600);
+    }
+    .nav-actions .menu-toggle { display: none; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .navbar.compact-nav .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: 8px 18px;
+      background: var(--bg-surface);
+      border-block: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+    }
+    .navbar.compact-nav .nav-links.open { display: block; }
+    .navbar.compact-nav .nav-links > li > a { display: block; padding: 10px 0; }
+    .navbar.compact-nav .nav-links { max-height: calc(100dvh - 67px); overflow-y: auto; }
+    .navbar.compact-nav .menu-toggle { display: inline-flex; padding: 9px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-sm { padding: 7px 13px; font-size: 0.83rem; border-radius: 8px; }
+    .btn-primary {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 34, 66, 0.18);
+    }
+    .btn-primary:hover { background: var(--blue-600); transform: translateY(-1px); }
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--navy-900);
+      border-color: var(--border-blue);
+    }
+    .btn-outline:hover {
+      border-color: var(--blue-600);
+      color: var(--blue-600);
+      background: var(--bg-subtle);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-light);
+    }
+    .btn-ghost:hover { color: var(--navy-900); border-color: var(--navy-900); }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      padding: clamp(28px, 4.5vh, 48px) 0 clamp(38px, 5.2vh, 54px);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(29, 99, 220, 0.08), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(43, 125, 233, 0.08), transparent 36%),
+        linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-page) 100%);
+      border-bottom: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(11, 34, 66, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11, 34, 66, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 90%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .hero-art {
+      display: block;
+      width: min(100%, clamp(300px, 46vw, 500px));
+      height: auto;
+      margin: 0 auto clamp(12px, 2vw, 20px);
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.55rem);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+      color: var(--navy-900);
+      margin-bottom: 26px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+    .hero h1 { text-wrap: balance; }
+    .hero-cta .btn { padding: 12px 24px; }
+    .hero-results {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 820px;
+      margin: clamp(26px, 3.2vw, 34px) auto 0;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .hero-results > div {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      padding: 20px 12px;
+    }
+    .hero-results > div + div { border-left: 1px solid var(--border-light); }
+    .hero-results dt {
+      display: grid;
+      grid-row: 2 / 4;
+      grid-template-rows: subgrid;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+      font-weight: 500;
+      line-height: 1.45;
+      text-wrap: balance;
+      word-break: keep-all;
+    }
+    .hero-results dd {
+      grid-row: 1;
+      margin-bottom: 6px;
+      color: var(--blue-600);
+      font: 750 1.8rem/1.25 var(--font-sans);
+      letter-spacing: -0.03em;
+    }
+    .hero-results > div:first-child dd { color: var(--navy-900); }
+    .hero-results .metric-model {
+      align-self: start;
+      margin-top: 3px;
+      color: var(--text-muted);
+      font-size: 0.9em;
+      font-weight: 400;
+    }
+
+    /* ===== Generic Sections ===== */
+    main > section:not(.hero) { padding-block: clamp(42px, 4vw, 64px) clamp(38px, 3.6vw, 54px); }
+    section.alt-bg {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .section-header { margin-bottom: clamp(24px, 3vw, 30px); max-width: 780px; }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue-600);
+      margin-bottom: 14px;
+    }
+    .section-kicker::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 2px;
+      background: var(--blue-600);
+    }
+    .section-title {
+      font-size: clamp(1.7rem, 3vw, 2.15rem);
+      font-weight: 800;
+      text-wrap: balance;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 0;
+    }
+    .section-lead { font-size: 1.08rem; color: var(--text-secondary); line-height: 1.9; margin-top: 18px; text-wrap: pretty; }
+
+    .section-lead strong { color: var(--navy-900); }
+    .release-grid > * { min-width: 0; }
+    summary { cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+
+    /* ===== 01 Open-source project ===== */
+    .release-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .release-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: clamp(26px, 2.5vw, 32px);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .release-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-blue);
+      box-shadow: var(--shadow-md);
+    }
+    .release-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--blue-600);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-right: 14px;
+      border: 1px solid var(--border-blue);
+    }
+    .release-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .release-card h3 {
+      display: flex;
+      align-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 20px;
+    }
+    .release-card p {
+      text-wrap: pretty;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.9;
+      margin-bottom: 28px;
+    }
+    .release-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .release-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-blue);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--blue-600);
+      transition: all 0.18s ease;
+    }
+    .release-btn:hover {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    .family-intro strong { display: block; }
+    .family-card h3 { margin-bottom: 6px; }
+    .family-type { color: var(--text-muted); font-size: 0.9rem; font-weight: 650; margin-bottom: 8px; }
+    .family-card .family-tagline { color: var(--blue-600); font-size: 0.9rem; margin-bottom: 12px; }
+    .family-card .family-description { margin-bottom: 12px; line-height: 1.78; }
+    .family-visual {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 14px;
+      padding: 8px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+    }
+    .family-trace {
+      position: relative;
+      overflow: hidden;
+      background-image: linear-gradient(var(--border-light) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-light) 1px, transparent 1px);
+      background-size: 100% 20px, 12.5% 100%;
+    }
+    .family-trace::before, .family-trace::after {
+      content: "";
+      position: absolute;
+      inset: 12px 14px;
+    }
+    .family-trace::before {
+      background: linear-gradient(var(--blue-100), transparent);
+      clip-path: polygon(0 80%, 8% 67%, 16% 76%, 24% 35%, 35% 63%, 45% 48%, 53% 67%, 63% 27%,
+        73% 49%, 83% 15%, 93% 39%, 100% 30%, 100% 100%, 0 100%);
+    }
+    .family-trace::after {
+      background: var(--blue-600);
+      clip-path: polygon(0 78%, 8% 65%, 16% 74%, 24% 33%, 35% 61%, 45% 46%, 53% 65%, 63% 25%,
+        73% 47%, 83% 13%, 93% 37%, 100% 28%, 100% 33%, 93% 42%, 83% 18%, 73% 52%, 63% 30%,
+        53% 70%, 45% 51%, 35% 66%, 24% 38%, 16% 79%, 8% 70%, 0 83%);
+    }
+    .family-flow { gap: 18px; }
+    .family-flow span, .family-loop span, .family-tags li {
+      color: var(--blue-600);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-blue);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .family-flow span { position: relative; }
+    .family-flow span + span::before { content: "→"; position: absolute; left: -16px; color: var(--blue-500); }
+    html[lang="en"] .family-flow { gap: 10px; }
+    html[lang="en"] .family-flow span { padding-inline: 4px; font-size: 0.78rem; }
+    html[lang="en"] .family-flow span + span::before { left: -9px; }
+    @media (min-width: 850px) and (max-width: 1120px), (max-width: 360px) {
+      html[lang="en"] .family-flow { display: grid; grid-template-columns: repeat(2, max-content); gap: 5px 12px; }
+      html[lang="en"] .family-flow span + span::before { left: -11px; }
+      html[lang="en"] .family-flow span:nth-child(3)::before { content: none; }
+    }
+    .family-loop {
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+      justify-items: center;
+      gap: 6px 10px;
+      padding-block: 3px;
+    }
+    .family-loop .family-loop-core { border-radius: 50%; font-size: 1.1rem; line-height: 1.25; }
+    .family-loop .family-loop-memory { grid-column: 1 / -1; }
+    .family-features { margin: 0 0 14px; padding-left: 1.2em; color: var(--text-secondary); font-size: 0.94rem; }
+    .family-features li + li { margin-top: 5px; }
+    .family-features li::marker { color: var(--blue-600); }
+    .family-card .family-goal {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 12px;
+      padding-top: 12px;
+      margin: 0;
+      border-top: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .family-goal strong { color: var(--navy-900); }
+    .family-harness .family-tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; }
+    .family-harness .family-tags li { background: var(--bg-subtle); text-align: center; }
+    .family-harness .release-actions { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+    .model-family-grid { grid-template-columns: minmax(0, 1fr); }
+    .model-family-grid .family-card { padding: clamp(20px, 2.4vw, 26px); }
+    .model-family-grid .family-harness { grid-column: 1 / -1; }
+    @media (min-width: 850px) {
+      .model-family-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .model-family-grid .family-harness {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 18px 28px;
+      }
+      .model-family-grid .family-tags { display: flex; flex-wrap: wrap; }
+      .model-family-grid .family-harness .release-actions { margin: 0; padding: 0; border: 0; }
+    }
+    @media (min-width: 850px) and (max-width: 1040px) {
+      .model-family-grid .family-card { padding: 20px; }
+      .model-family-grid .family-card h3 { font-size: 1.06rem; }
+      .model-family-grid .release-icon { width: 32px; height: 32px; margin-right: 9px; }
+      .model-family-grid .family-flow { gap: 12px; }
+      .model-family-grid .family-flow span { padding-inline: 4px; font-size: 0.79rem; }
+      .model-family-grid .family-flow span + span::before { left: -11px; }
+    }
+
+    /* ===== 02 Context-aware forecasting ===== */
+    #framework { background: var(--bg-subtle); }
+    .forecast-vision {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(24px, 4vw, 48px);
+    }
+    .forecast-vision-copy { container-type: inline-size; }
+    .forecast-vision-copy .section-title {
+      font-size: clamp(1.125rem, 2.8vw, 2.25rem);
+      font-size: min(7.6cqi, 2.25rem);
+      line-height: 1.32;
+      white-space: nowrap;
+    }
+    html[lang="en"] .forecast-vision-copy .section-title {
+      font-size: clamp(1.9rem, 3.1vw, 2.4rem);
+      white-space: normal;
+    }
+    .forecast-vision-copy p { margin-top: 16px; color: var(--text-secondary); line-height: 1.9; }
+    html[lang="en"] .forecast-vision-copy p { line-height: 1.75; }
+    .forecast-vision-copy p strong { color: var(--blue-600); }
+
+    .diagram-figure img { display: block; width: 100%; height: auto; }
+    .forecast-diagram {
+      min-width: 0;
+      margin: 0;
+      padding: clamp(8px, 1.2vw, 16px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .forecast-protocol { margin-top: 20px; }
+    .forecast-protocol > summary { width: fit-content; color: var(--blue-600); font-weight: 650; list-style: none; }
+    .forecast-protocol > summary::after { content: "＋"; margin-left: 7px; }
+    .forecast-protocol[open] > summary::after { content: "−"; }
+    .forecast-protocol .protocol-details { margin-top: 12px; padding-top: 16px; }
+    @media (max-width: 880px) {
+      .forecast-vision { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 881px) {
+      html[lang="en"] .forecast-vision { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .protocol-details {
+      margin-top: clamp(32px, 5vw, 56px);
+      padding-top: clamp(24px, 3vw, 36px);
+      border-top: 1px solid var(--border-light);
+    }
+    .protocol-details h3 { color: var(--navy-900); font-size: 1.25rem; }
+    .protocol-details > p { margin: 8px 0 20px; color: var(--text-secondary); line-height: 1.75; }
+
+    .proto-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .proto-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .proto-tab-btn.active { background: var(--blue-600); color: #ffffff; }
+
+    .proto-panel { display: none; }
+    .proto-panel.active { display: block; }
+
+    .protocol-steps { border-block: 1px solid var(--border-light); }
+    .proto-step + .proto-step { border-top: 1px solid var(--border-light); }
+    .proto-step summary {
+      display: grid;
+      grid-template-columns: 2em 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 4px;
+      list-style: none;
+    }
+    .step-number { color: var(--blue-600); font: 600 0.93rem var(--font-mono); }
+    .proto-step-name { font-size: 1rem; color: var(--navy-900); }
+    .proto-step summary::after { content: "JSON  ＋"; color: var(--blue-600); white-space: pre; font: 600 0.84rem var(--font-mono); }
+    .proto-step[open] summary::after { content: "JSON  －"; }
+    .proto-step summary:hover .proto-step-name, .proto-step[open] .proto-step-name { color: var(--blue-600); }
+
+    .protocol-terminal {
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-lg);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: var(--bg-dark-panel);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .terminal-dots { display: flex; gap: 7px; }
+    .terminal-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--blue-300); }
+    .terminal-title { font-family: var(--font-mono); font-size: 0.76rem; color: #94a3b8; }
+    .terminal-body {
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 32rem;
+      overflow-y: auto;
+      scrollbar-color: #3f5371 var(--bg-code);
+    }
+    .tok-key { color: #7dd3fc; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fcd34d; }
+
+    .ops-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+    .ops-table {
+      min-width: 800px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .ops-table th, .ops-table td {
+      padding: 19px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .ops-table th {
+      background: var(--bg-subtle);
+      color: var(--navy-900);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .ops-table tr:last-child td { border-bottom: none; }
+    .ops-code {
+      font-family: var(--font-mono);
+      color: var(--blue-600);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+    }
+
+    .terminal-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .terminal-bar { gap: 14px; }
+    .ops-table th:nth-child(2) { white-space: nowrap; }
+    .ops-table td:nth-child(2) { min-width: 9em; }
+
+    /* ===== 03 Benchmarks ===== */
+    #benchmarks .section-header { margin-bottom: 30px; }
+    .bench-tabs {
+      display: flex;
+      gap: clamp(16px, 3vw, 36px);
+      border-bottom: 1px solid var(--border-blue);
+      margin-bottom: 20px;
+    }
+    .bench-tabs button {
+      padding: 10px 0 13px;
+      margin-bottom: -1px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 600 1rem/1.5 var(--font-sans);
+      cursor: pointer;
+    }
+    .bench-tabs button:hover, .bench-tabs button[aria-selected="true"] { color: var(--blue-600); }
+    .bench-tabs button[aria-selected="true"] { border-color: currentColor; }
+    .bench-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px 18px;
+      margin-bottom: 12px;
+      color: var(--text-secondary);
+      font-size: 0.91rem;
+    }
+    .bench-caption b, .data-table strong { color: var(--navy-900); font-weight: 800; }
+    #benchmarks u { text-underline-offset: 3px; }
+    .bench-study + .bench-study {
+      margin-top: 34px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-light);
+    }
+    .bench-study-latest {
+      margin-top: 34px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border-light);
+    }
+    .bench-study h3 {
+      margin-bottom: 5px;
+      color: var(--navy-900);
+      font-size: 1.12rem;
+      line-height: 1.45;
+    }
+    .bench-intro {
+      margin-bottom: 15px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--navy-900);
+    }
+    .data-table :is(th, td) {
+      text-align: right;
+      white-space: nowrap;
+      padding: 11px clamp(14px, 1.6vw, 22px);
+    }
+    .data-table thead th {
+      vertical-align: bottom;
+      background: var(--bg-subtle);
+      padding-block: 15px;
+      font-size: 0.92rem;
+    }
+    .data-table th small {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .data-table :is(.bench-group, .bench-method) { text-align: left; }
+    .data-table .bench-group { width: 15%; }
+    .data-table tbody .bench-group {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-right: 1px solid var(--border-light);
+    }
+    .data-table tbody .bench-method { font-weight: 500; }
+    .data-table tbody tr + tr > * { border-top: 1px solid #edf1f6; }
+    .data-table tbody + tbody tr:first-child > * { border-top: 1px solid #cedbec; }
+    .data-table .bench-method { position: sticky; left: 0; z-index: 1; }
+    .data-table tbody .bench-method { background: var(--bg-surface); }
+    .data-table .highlight-row > :is(.bench-method, td) { background: var(--blue-100); }
+    #bench-suite .highlight-row .bench-method { color: var(--blue-600); font-weight: 700; }
+    @media (hover: hover) {
+      .data-table tbody tr:not(.highlight-row):hover > :is(.bench-method, td) { background: var(--bg-subtle); }
+    }
+    .data-table .bench-method span { display: none; }
+    .bench-result {
+      margin-top: 18px;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.85;
+      text-wrap: pretty;
+    }
+    .bench-scope {
+      color: var(--text-secondary);
+      margin-top: 8px;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+    .bench-notes {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.85;
+    }
+    .bench-notes summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+    .bench-notes summary::after { content: "＋"; color: var(--blue-600); }
+    .bench-notes[open] summary::after { content: "−"; }
+    .bench-notes p { margin-top: 12px; max-width: 64em; text-wrap: pretty; }
+    .bench-notes strong { color: var(--navy-900); }
+    .data-table .bench-plot { width: 35%; }
+    .bench-change {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr 5em;
+      gap: 8px;
+    }
+    .bench-track {
+      height: 8px;
+      position: relative;
+      background: linear-gradient(to right, transparent 10%, #c8d6e6 10% calc(10% + 1px), transparent 0);
+    }
+    .bench-track::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      width: var(--length);
+      height: 100%;
+      background: var(--blue-500);
+      border-radius: 0 2px 2px 0;
+    }
+    .bench-track.increase::after {
+      left: auto;
+      right: 90%;
+      background: #b76526;
+      border-radius: 2px 0 0 2px;
+    }
+    @media (max-width: 900px) {
+      .data-table :is(th, td) { padding-inline: 12px; }
+      .data-table .bench-group { display: none; }
+      .data-table tbody tr:first-child .bench-method span, #bench-suite .bench-method .bench-role {
+        display: block;
+        font-weight: 500;
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        margin-bottom: 3px;
+      }
+      .data-table .bench-method { box-shadow: 1px 0 var(--border-light); }
+    }
+    @media (max-width: 700px) {
+      .bench-tabs { justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+      .bench-tabs button { font-size: 0.9rem; padding-block: 12px; }
+      .bench-caption { font-size: 0.83rem; column-gap: 8px; }
+      .bench-study + .bench-study { margin-top: 26px; padding-top: 22px; }
+      .bench-study-latest { margin-top: 26px; padding-top: 22px; }
+      .bench-study h3 { font-size: 1.02rem; }
+      .bench-intro { font-size: 0.86rem; }
+      .data-table, .data-table thead th { font-size: 0.86rem; }
+      .data-table :is(th, td) { padding: 11px 10px; }
+      .data-table th small { font-size: 0.74rem; white-space: nowrap; }
+      .data-table .bench-method { white-space: normal; min-width: 144px; max-width: 43vw; }
+      .bench-plot { display: none; }
+      #bench-industry .data-table :is(th, td) { padding-inline: 6px; }
+      #bench-industry .bench-method { min-width: 0; max-width: none; width: 35%; }
+      #bench-industry thead th { white-space: normal; }
+      .bench-result { font-size: 0.92rem; }
+    }
+
+    /* ===== 04 Industry examples ===== */
+    #cases .section-header { margin-bottom: 0; }
+    .case-intro { max-width: 780px; margin-bottom: 30px; }
+    .case-domain-overview { margin: 22px 0 clamp(26px, 3vw, 36px); padding: 0; }
+    .case-domain-header { max-width: 780px; margin: 0 auto 22px; text-align: center; }
+    .case-domain-header .section-kicker { text-wrap: balance; }
+    .case-domain-header .section-kicker::before { display: none; }
+    .case-domain-header h3 {
+      color: var(--navy-900);
+      font-size: clamp(1.6rem, 3.3vw, 2.35rem);
+      line-height: 1.3;
+      text-wrap: balance;
+    }
+    .case-domain-header p { margin-top: 12px; color: var(--text-secondary); text-wrap: balance; }
+    .case-domain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+    .case-domain-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .case-domain-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 18px 20px 0;
+    }
+    .case-domain-icon { display: block; width: 28px; height: 28px; }
+    .case-domain-label small {
+      color: var(--text-muted);
+      font: 650 0.73rem var(--font-mono);
+      letter-spacing: 0.05em;
+      text-align: right;
+    }
+    .case-domain-card h4 { padding: 10px 20px 0; color: var(--navy-900); font-size: 1.2rem; }
+    .case-domain-card p { padding: 7px 20px 14px; color: var(--text-secondary); line-height: 1.8; text-wrap: pretty; }
+    .case-domain-wave { display: block; width: 100%; height: 46px; margin-top: auto; }
+    @media (max-width: 880px) {
+      .case-domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 550px) {
+      .case-domain-grid { grid-template-columns: 1fr; }
+    }
+    .case-tabs { display: flex; gap: clamp(16px, 3vw, 36px); border-bottom: 1px solid var(--border-blue); margin-bottom: 24px; }
+    .case-tabs button {
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      padding: 10px 0 13px;
+      font: 600 1rem/1.5 var(--font-sans);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .case-tabs button:hover, .case-tabs [aria-selected="true"] { color: var(--blue-600); }
+    .case-tabs [aria-selected="true"] { border-color: currentColor; }
+    .case-study {
+      padding: clamp(22px, 3vw, 34px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .case-study h3 { color: var(--navy-900); font-size: clamp(1.2rem, 2vw, 1.48rem); line-height: 1.5; text-wrap: balance; }
+    .case-study p { color: var(--text-secondary); line-height: 1.85; text-wrap: pretty; }
+    .case-study > p { margin-top: 10px; max-width: 54em; }
+    .case-study strong, .case-model-name { white-space: nowrap; }
+    .case-study strong { color: var(--navy-900); }
+    .case-study figure { margin: 26px 0 0; }
+    .case-study figcaption {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      padding-top: 19px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+    .case-study figcaption span { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text-secondary); font-weight: 500; }
+    .case-study figcaption strong { color: var(--blue-600); font-size: 1.12em; }
+    .case-study figure p { font-size: 0.95rem; margin-top: 22px; }
+    .case-zoom {
+      padding: 7px 12px;
+      border: 1px solid var(--border-blue);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--blue-600);
+      font: 600 0.87rem/1.5 var(--font-sans);
+      cursor: pointer;
+    }
+    .case-zoom:hover { background: var(--bg-subtle); }
+    .case-chart { margin-top: 12px; font-variant-numeric: tabular-nums; }
+    .case-chart svg {
+      display: block;
+      width: 100%;
+      height: clamp(245px, 24vw, 300px);
+      cursor: crosshair;
+      touch-action: pan-y;
+      overflow: visible;
+      user-select: none;
+      color: #526881;
+      font-size: 13px;
+    }
+    .case-chart polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .case-readings {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px clamp(14px, 2.6vw, 34px);
+      font-size: 0.9rem;
+    }
+    .case-readings span { white-space: nowrap; color: var(--text-secondary); }
+    .case-readings span::before { content: ""; display: inline-block; width: 19px; margin-right: 7px; vertical-align: 4px; border-top: 3px solid var(--line); }
+    .case-readings .initial::before { border-top-style: dashed; }
+    .case-readings em { font-style: normal; }
+    .case-readings b { font-weight: 650; color: var(--navy-900); display: inline-block; }
+    .case-readings span b { color: var(--line); min-width: 3.5em; margin-left: 6px; }
+    .case-date { min-width: 7em; }
+    .case-zoom { margin-left: auto; }
+    @media (max-width: 950px) {
+      .case-readings { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .case-date { grid-column: 1 / 3; }
+      .case-zoom { grid-area: 1 / 3; white-space: nowrap; }
+      .case-readings span { font-size: 0.85rem; }
+    }
+    @media (max-width: 640px) {
+      .case-tabs { justify-content: space-between; gap: 5px; margin-bottom: 18px; }
+      .case-tabs button { font-size: 0.9rem; padding-block: 12px; }
+      .case-study { padding: 20px 15px; border-radius: var(--radius-md); }
+      .case-study p, .case-study figure p { font-size: 0.93rem; }
+      .case-study figcaption { display: block; padding-top: 14px; font-size: 0.9rem; }
+      .case-study figcaption span { display: block; margin-top: 4px; }
+      .case-study figure { margin-top: 18px; }
+      .case-chart svg { font-size: 11px; height: 223px; }
+      .case-readings { gap: 10px 4px; }
+      html[lang="en"] .case-readings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      html[lang="en"] .case-readings span, html[lang="en"] .case-zoom { white-space: normal; }
+      .case-readings span { font-size: clamp(0.73rem, 3.3vw, 0.85rem); }
+      .case-readings span::before { width: 13px; margin-right: 4px; }
+      .case-readings span b { display: block; margin: 2px 0 0 17px; font-size: 1.12em; }
+      .case-zoom { font-size: 0.8rem; padding: 7px; }
+    }
+
+    /* ===== 05 Quickstart & Local Deployment ===== */
+    .quickstart-box {
+      background: var(--bg-code);
+      border: 1px solid #1e3a5f;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      color: #e2e8f0;
+    }
+    .qs-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      background: var(--bg-dark-panel);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .qs-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qs-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .qs-tab.active {
+      background: rgba(29, 99, 220, 0.25);
+      border-color: var(--blue-300);
+      color: #ffffff;
+    }
+    .qs-copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qs-copy-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .quickstart-box :focus-visible { outline-color: var(--blue-300); }
+    .qs-code {
+      padding: 32px;
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      line-height: 1.72;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .qs-code { scrollbar-color: #3f5371 var(--bg-code); }
+
+    /* ===== 06 Training and research ===== */
+    .training-figure { max-width: 832px; margin: 0 auto clamp(24px, 3vw, 36px); }
+    .papers-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .papers-header { background: var(--bg-subtle); color: var(--navy-900); padding: 20px 28px; font-size: 1.08rem; }
+    .paper-row {
+      display: grid;
+      grid-template-columns: minmax(7.5rem, 1fr) minmax(0, 3.2fr) minmax(8.5rem, 1fr);
+      align-items: start;
+      gap: 10px 22px;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .paper-row:last-child { border-bottom: none; }
+    .paper-name { font-size: 1.02rem; font-weight: 800; color: var(--navy-900); line-height: 1.45; }
+    .paper-topic { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+    .paper-desc { min-width: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65; }
+    .paper-title { font-size: 0.98rem; font-weight: 650; color: var(--navy-900); line-height: 1.5; margin-bottom: 6px; }
+    .paper-venue { text-align: right; font-size: 0.82rem; color: var(--text-muted); }
+    .paper-link { color: var(--blue-600); font-size: 0.88rem; font-weight: 700; }
+    .paper-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+    .venue-name { font-weight: 650; margin-top: 4px; }
+    .venue-status { font-size: 0.78rem; }
+    .footer-inner a { color: var(--blue-600); }
+
+    /* ===== Footer ===== */
+    .affiliation-links a { color: var(--blue-600); text-decoration: underline; text-underline-offset: 0.2em; }
+    footer {
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 26px 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .footer-acknowledgment { margin-top: 4px; }
+    .footer-acknowledgment strong { color: var(--navy-900); }
+    footer .affiliation-links { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 990px) {
+      .hero-results dt { font-size: 0.84rem; }
+    }
+    @media (max-width: 940px) {
+      .nav-links { gap: 16px; }
+      .release-grid { gap: 20px; }
+      .release-card { padding: 26px; }
+      .ops-table { min-width: 0; }
+      .ops-table th, .ops-table td { padding: 12px; }
+      .paper-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; }
+      .paper-desc { grid-area: 2 / 1 / 3 / 3; }
+    }
+    @media (max-width: 760px) {
+      html { scroll-padding-top: 59px; }
+      .container { padding: 0 18px; }
+      .nav-inner { height: 58px; gap: 10px; }
+      .section-lead { font-size: 1rem; margin-top: 16px; }
+      .section-kicker { font-size: 0.73rem; margin-bottom: 10px; }
+      .hero-results > div { padding: 16px 6px; }
+      .hero-results dt { font-size: 0.78rem; }
+      .hero-results dd { font-size: clamp(1.05rem, 4.7vw, 1.42rem); }
+      .hero h1 { font-size: clamp(1.85rem, 5.8vw, 2.45rem); line-height: 1.33; }
+      .hero-cta { gap: 12px; }
+      .hero-cta .btn { padding: 11px 17px; font-size: 0.9rem; }
+      .release-grid { grid-template-columns: 1fr; }
+      .release-card h3 { font-size: 1.14rem; margin-bottom: 14px; }
+      .release-card p { margin-bottom: 22px; }
+      .footer-inner > div { text-wrap: balance; }
+
+      .ops-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ops-table, .ops-table tbody, .ops-table tr, .ops-table td { display: block; }
+      .ops-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border-light); }
+      .ops-table tr:last-child { border: none; }
+      .ops-table td { padding: 2px 0; border: none; overflow-wrap: anywhere; }
+      .ops-table td:nth-child(2) { display: none; }
+      .ops-table td:nth-child(3) { color: var(--text-muted); }
+      .qs-header { padding: 12px; gap: 8px; }
+      .qs-tabs { gap: 4px; }
+      .qs-tab, .qs-copy-btn { padding: 7px 9px; }
+      .qs-code { font-size: 0.78rem; padding: 16px; }
+      .papers-header, .paper-row { padding: 20px 16px; }
+      .footer-inner { line-height: 1.8; font-size: 0.8rem; }
+    }
+    @media (max-width: 580px) {
+      .hero h1 .subject { display: block; }
+      .release-card { padding: 24px; }
+      .family-harness .family-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proto-tab-btn { padding: 9px 14px; }
+      .terminal-body { font-size: 0.8rem; padding: 16px; }
+      .terminal-bar { padding: 10px 12px; }
+      .terminal-title { font-size: 0.75rem; }
+
+      .hero-results dt { font-size: 0.72rem; }
+      .hero-results > div { padding: 14px 4px; }
+      .hero-results dd { white-space: nowrap; }
+      .hero-results .metric-model span { display: block; }
+
+      .qs-tab, .qs-copy-btn { padding: 6px; font-size: 0.78rem; }
+      .qs-header { padding: 9px; }
+      .paper-row { gap: 6px; }
+    }
+    @media (max-width: 450px) {
+      .hero-cta .resource-kind { display: none; }
+    }
+    @media (max-width: 370px) {
+      .container { padding: 0 14px; }
+      .hero-cta .btn { padding: 10px 12px; font-size: 0.86rem; }
+      .release-card { padding: 20px; }
+      .hero-results dt { font-size: 0.66rem; }
+      .qs-tab, .qs-copy-btn { font-size: 0.74rem; padding: 5px 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-  <p><a href="https://castmind.github.io/castmind/">进入星思 CastMind 项目主页 · Visit CastMind</a></p>
+
+  <!-- ===== Navigation ===== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#overview" class="brand">
+        <img class="brand-logo" src="assets/xingsi-logo.png?v=2" width="512" height="264" alt="星思">
+      </a>
+
+      <nav aria-label="主导航">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="./" id="homeLink">首页</a></li>
+          <li><a href="#framework">预测思路</a></li>
+          <li><a href="#releases">模型家族</a></li>
+          <li><a href="#ecosystem">关键技术</a></li>
+          <li><a href="#benchmarks">性能评测</a></li>
+          <li><a href="#cases">行业案例</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="?lang=en" id="languageSwitch" class="btn btn-outline btn-sm" lang="en" hreflang="en" aria-label="Switch to English">English</a>
+        <button class="menu-toggle btn btn-outline" type="button" aria-label="导航菜单" aria-controls="navLinks" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- ===== Hero ===== -->
+  <section id="overview" class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container hero-content">
+      <img class="hero-art" src="./assets/castmind-hero.svg?v=2" width="1622" height="595" alt="星思CastMind" />
+      <h1>
+        情境认知的<span class="subject">时序推演基础模型</span>
+      </h1>
+
+      <div class="hero-cta">
+        <a data-resource="github" href="https://github.com/castmind/castmind" target="_blank" rel="noopener" class="btn btn-primary" aria-label="在 GitHub 查看 CastMind 项目和 Harness">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.01c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.08 11.08 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span>GitHub <span class="resource-kind">仓库</span></span>
+        </a>
+        <a data-resource="huggingface" href="https://huggingface.co/USTC-AGI/CastMind-M1" target="_blank" rel="noopener" class="btn btn-outline" aria-label="在 Hugging Face 查看 CastMind-M1 模型">
+          <span>Hugging Face <span class="resource-kind">模型</span> ↗</span>
+        </a>
+        <a data-resource="modelscope" hidden target="_blank" rel="noopener" class="btn btn-outline" aria-label="在 ModelScope 查看 CastMind 模型">
+          <span>ModelScope 模型 ↗</span>
+        </a>
+        <a href="#cases" class="btn btn-ghost">
+          <span>查看行业案例</span>
+        </a>
+      </div>
+      <dl class="hero-results" aria-label="CastMind-M1 评测摘要">
+        <div><dt>四项基准整体 nMAE<span class="metric-model">CastMind-M1</span></dt><dd>0.8495</dd></div>
+        <div><dt>四项基准 nMAE 降幅<span class="metric-model">CastMind-M1 <span>对比 Qwen3.5-4B</span></span></dt><dd>11.61%</dd></div>
+        <div><dt>能源与电力 MAE 降幅<span class="metric-model">CastMind-M1 <span>对比 Chronos-3</span></span></dt><dd>31.3%</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== Forecasting approach ===== -->
+  <section id="framework" class="alt-bg">
+    <div class="container">
+      <div class="forecast-vision">
+        <div class="forecast-vision-copy">
+          <h2 class="section-title">情境认知驱动的时间序列预测</h2>
+          <p><strong>情境认知</strong>帮助模型判断历史规律是否仍然适用。同样是用电负荷回落，设备检修和天气转凉可能对应不同的恢复走势。</p>
+          <p>模型以 <strong lang="en">Forecasting State</strong> 表征趋势、周期、状态变化与外部情境，调用工具获取证据、检验假设，并根据反馈修正预测。</p>
+        </div>
+
+        <figure class="diagram-figure forecast-diagram">
+          <img src="./assets/castmind-m1-architecture.png" width="832" height="334" loading="lazy" alt="CastMind-M1 架构图。模型融合历史时序、外部情境与领域知识，输出推理依据和数值预测。" />
+        </figure>
+      </div>
+
+      <details class="forecast-protocol" id="protocol">
+        <summary>查看 Harness 交互协议</summary>
+        <div class="protocol-details" id="protocol-content">
+          <h3>CastMind Harness 交互协议</h3>
+          <p>每个候选版本都保留查询依据和调整参数，便于比较不同方案、追溯修改原因或恢复初始预测。</p>
+          <div class="proto-tabs" role="group" aria-label="协议内容">
+            <button class="proto-tab-btn active" aria-controls="panel-schema" aria-pressed="true" type="button">工具与参数</button>
+            <button class="proto-tab-btn" aria-controls="panel-flow" aria-pressed="false" type="button">JSON 交互示例</button>
+          </div>
+
+          <div class="proto-panel active ops-table-wrap" id="panel-schema">
+            <table class="ops-table">
+              <thead>
+                <tr>
+                  <th>接口与操作</th>
+                  <th>阶段</th>
+                  <th>核心参数</th>
+                  <th>作用</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ops-code">retrieve_context</span></td>
+                  <td>查询</td>
+                  <td><code>window, query, top_k</code></td>
+                  <td>查找相似事件，按事件发生时间对齐历史数据。</td>
+                </tr>
+                <tr>
+                  <td><span class="ops-code">local_scale</span></td>
+                  <td>调整</td>
+                  <td><code>step_range, factor</code></td>
+                  <td>按比例调整指定时段的预测值。</td>
+                </tr>
+                <tr>
+                  <td><span class="ops-code">shift_window</span></td>
+                  <td>调整</td>
+                  <td><code>step_range, delta</code></td>
+                  <td>将指定时段的预测值统一增加或减少同一个数。</td>
+                </tr>
+                <tr>
+                  <td><span class="ops-code">point_override / composite_op</span></td>
+                  <td>调整</td>
+                  <td><code>indices, values / ops[]</code></td>
+                  <td>修改单个预测值或组合多项操作，保存调整后的曲线。</td>
+                </tr>
+                <tr>
+                  <td><span class="ops-code">verify_constraints</span></td>
+                  <td>检查</td>
+                  <td><code>candidate_id, rules</code></td>
+                  <td>标出超出范围的数值、过大的波动和调整前后的突变。</td>
+                </tr>
+                <tr>
+                  <td><span class="ops-code">rollback / commit_forecast</span></td>
+                  <td>提交与回退</td>
+                  <td><code>candidate_id | base_forecast</code></td>
+                  <td>选用调整后的曲线或恢复原预测，记录选择的原因。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="proto-panel protocol-steps" id="panel-flow">
+            <details class="proto-step">
+              <summary>
+                <span class="step-number">01</span>
+                <strong class="proto-step-name">检索同类活动</strong>
+              </summary>
+            </details>
+            <details class="proto-step">
+              <summary>
+                <span class="step-number">02</span>
+                <strong class="proto-step-name">生成候选曲线</strong>
+              </summary>
+            </details>
+            <details class="proto-step">
+              <summary>
+                <span class="step-number">03</span>
+                <strong class="proto-step-name">校验约束</strong>
+              </summary>
+            </details>
+            <details class="proto-step">
+              <summary>
+                <span class="step-number">04</span>
+                <strong class="proto-step-name">提交预测版本</strong>
+              </summary>
+            </details>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===== Model family and resources ===== -->
+  <section id="releases">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">模型家族</h2>
+        <p class="section-lead family-intro"><strong>从多模态语义理解，到慢思考认知推理，再到智能体自主交互</strong>三层模型递进演化，以共享的 Harness 连接运行、验证与反馈。</p>
+      </div>
+
+      <div class="release-grid model-family-grid">
+        <article class="release-card family-card">
+          <div>
+            <div class="family-type">通用时序基础模型</div>
+            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4v17h18M8 16v-5m5 5V5m5 11V8"/></svg></span>CastMind-Base</h3>
+            <p class="family-tagline"><span lang="en">Pattern Intelligence</span> · 感知模式，学习规律</p>
+            <div class="family-visual family-trace" role="img" aria-label="时序曲线示意"></div>
+            <p class="family-description">从历史观测与多模态上下文中学习通用表征，理解趋势、周期、突变与状态切换，建立时序世界模型的基础能力。</p>
+            <ul class="family-features">
+              <li>单变量、多变量与多尺度建模</li>
+              <li>预测、插补、分类与异常检测</li>
+              <li>跨领域 / 跨频率泛化与上下文对齐</li>
+              <li>分布预测与不确定性刻画</li>
+            </ul>
+          </div>
+          <p class="family-goal"><span>能力目标</span><strong>学规律，形成通用时序认知</strong></p>
+        </article>
+
+        <article class="release-card family-card">
+          <div>
+            <div class="family-type">时序推理基础模型</div>
+            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3H7a2 2 0 0 0-2 2v4l-3 3 3 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4l3 3-3 3v4a2 2 0 0 1-2 2h-2"/></svg></span>CastMind-Reasoner</h3>
+            <p class="family-tagline"><span lang="en">Reasoning Intelligence</span> · 依据证据，推演变化</p>
+            <div class="family-visual family-flow" role="img" aria-label="推理流程依次为证据、假设、推演和验证">
+              <span>证据</span><span>假设</span><span>推演</span><span>验证</span>
+            </div>
+            <p class="family-description">面向极端天气、节假日与结构变化等复杂情境，结合状态、规律与证据推演未来，并在验证中修正判断。</p>
+            <ul class="family-features">
+              <li>时序、上下文与演化规律推理</li>
+              <li>证据获取、假设形成与多步推演</li>
+              <li>快慢思考与测试时推理</li>
+              <li>不确定性推理与反思修正</li>
+            </ul>
+          </div>
+          <p class="family-goal"><span>能力目标</span><strong>用规律与证据解决复杂实例</strong></p>
+        </article>
+
+        <article class="release-card family-card">
+          <div>
+            <div class="family-type">自主时序智能模型</div>
+            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-5v5h5m-4 7a8 8 0 0 0 14 2l3-3m0 5v-5h-5"/></svg></span>CastMind-Agentic</h3>
+            <p class="family-tagline"><span lang="en">Agentic Intelligence</span> · 自主行动，完成任务</p>
+            <div class="family-visual family-loop" role="img" aria-label="自主交互由规划、工具、记忆和验证构成">
+              <span>规划</span><span class="family-loop-core" aria-hidden="true">↻</span><span>工具</span>
+              <span class="family-loop-memory">记忆 · 验证</span>
+            </div>
+            <p class="family-description">围绕复杂预测任务自主选择下一步行动，主动获取证据、调用工具并协同模型，通过迭代验证支持预测与决策。</p>
+            <ul class="family-features">
+              <li>规划、工具调用与上下文获取</li>
+              <li>历史检索、记忆与多智能体 / 模型协作</li>
+              <li>迭代预测、验证与反思</li>
+              <li>自主停止与决策支持</li>
+            </ul>
+          </div>
+          <p class="family-goal"><span>能力目标</span><strong>自主行动，完成预测决策任务</strong></p>
+        </article>
+
+        <article class="release-card family-card family-harness">
+          <div>
+            <div class="family-type" lang="en">Agent Runtime · Intelligence Infrastructure</div>
+            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span>CastMind-Harness</h3>
+            <p class="family-tagline">共享运行与进化底座</p>
+            <p class="family-description">贯穿 Base、Reasoner 与 Agentic，连接模型、数据、知识、工具与环境。</p>
+            <ul class="family-tags" lang="en">
+              <li>Context</li><li>Memory</li><li>Skills</li><li>Tools</li><li>Knowledge</li><li>Environment</li>
+            </ul>
+          </div>
+          <div class="release-actions">
+            <a href="#framework" class="release-btn">了解运行架构 →</a>
+            <a href="#quickstart" class="release-btn">本地运行 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Technical Roadmap ===== -->
+  <section id="ecosystem" class="alt-bg">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">关键技术</h2>
+        <p class="section-lead">如果初始预测已经包含促销带来的销量增长，再上调一次就会高估需求。训练时，CastMind 会比较不同方案与实测值的差距，学习什么时候该调整，什么时候该保留原预测。</p>
+      </div>
+      <figure class="diagram-figure training-figure">
+        <img src="./assets/castmind-m1-training-workflow.png" width="832" height="326" loading="lazy" alt="CastMind-M1 训练流程。认知推演 Harness 构建训练数据，用于监督微调和可验证奖励强化学习。" />
+      </figure>
+      <section class="papers-list" id="research" aria-labelledby="publications">
+        <h3 class="papers-header" id="publications">相关论文</h3>
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">TimeReasoner</h4>
+            <p class="paper-topic">大模型时序预测</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">Can Slow-Thinking LLMs Reason Over Time? Empirical Studies in Time Series Forecasting</p>
+            <p>将时间、历史数值和事件描述放在一起，研究分步分析这些信息能否让大模型预测得更准。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2505.24511" target="_blank" rel="noopener" aria-label="TimeReasoner · arXiv">arXiv ↗</a>
+            <div class="venue-name">ACM WSDM 2026</div>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">Agent-R1</h4>
+            <p class="paper-topic">多轮交互强化学习框架</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">Agent-R1: A Unified and Modular Framework for Agentic Reinforcement Learning</p>
+            <p>记录模型每一轮调用的工具和返回结果，训练模型根据已有结果选择下一步操作。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2511.14460" target="_blank" rel="noopener" aria-label="Agent-R1 · arXiv">arXiv ↗</a>
+            <div class="venue-name">ACM CIKM 2026</div>
+            <div class="venue-status">Demo Track</div>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">GeoMind</h4>
+            <p class="paper-topic">情境感知岩性预测</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">GeoMind: Context-Aware Lithology Prediction via Evidence-Grounded Agentic Reasoning</p>
+            <p>模型结合测井曲线与邻近地层信息，选择合适的分析工具，判断目标地层的岩石类型。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2604.21501" target="_blank" rel="noopener" aria-label="GeoMind · arXiv">arXiv ↗</a>
+            <div class="venue-name">ACM SIGKDD 2027</div>
+            <div class="venue-status">Research Track</div>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">CAPO</h4>
+            <p class="paper-topic">动作级策略优化</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">CAPO: Critic-Guided Action-Aligned Policy Optimization for Advancing LLM Agent Capabilities</p>
+            <p>用价值模型估计每一步操作对最终结果的贡献，再以完整操作为单位训练模型。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2604.18401" target="_blank" rel="noopener" aria-label="CAPO · arXiv">arXiv ↗</a>
+            <div class="venue-name">AAAI 2027</div>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">Cast-R1</h4>
+            <p class="paper-topic">智能体时序预测</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">Learning Agentic Time Series Forecasting via Trajectory Distillation and Memory-Based Reinforcement Learning</p>
+            <p>通过轨迹蒸馏和带结构化记忆的多轮强化学习，训练模型调用工具并逐步修正预测。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2602.13802" target="_blank" rel="noopener" aria-label="Cast-R1 · arXiv">arXiv ↗</a>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">AlphaCast</h4>
+            <p class="paper-topic">交互式时序预测</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">AlphaCast: A Human Wisdom-LLM Intelligence Co-Reasoning Framework for Time Series Forecasting</p>
+            <p>结合时序特征、领域知识、情境与相似案例，通过分析、预测和反思逐步修正结果。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2511.08947" target="_blank" rel="noopener" aria-label="AlphaCast · arXiv">arXiv ↗</a>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">CastWorld</h4>
+            <p class="paper-topic">情境感知评测基准</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">CastWorld: The World Behind the Numbers — Benchmarking Context-Aware Agentic Time Series Forecasting</p>
+            <p>提供带外部情境的数据和统一工具环境，评估预测结果、交互过程及资源效率。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2611.15262" target="_blank" rel="noopener" aria-label="CastWorld · arXiv">arXiv ↗</a>
+          </div>
+        </article>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== 03 Benchmarks ===== -->
+  <section id="benchmarks">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">性能评测</h2>
+        <p class="section-lead">CastMind-M1 的通用评测和分行业评测采用 nMAE，能源与电力专项评测采用 MAE。</p>
+      </div>
+
+      <div class="bench-tabs" role="tablist" aria-label="评测结果" hidden>
+        <button type="button" role="tab" id="tab-suite" aria-controls="bench-suite" aria-selected="true">综合预测性能评估</button>
+        <button type="button" role="tab" id="tab-industry" aria-controls="bench-industry" aria-selected="false">行业预测性能评估</button>
+      </div>
+
+      <div role="tabpanel" id="bench-suite" aria-labelledby="tab-suite">
+        <div class="bench-study">
+          <h3>CastMind-M1 与各基线的 nMAE 对照</h3>
+          <p class="bench-intro">CastMind-M1 基于 Qwen3.5-4B 微调，评测以 Qwen3.5-4B 作为同底座基线，并纳入大模型推理和时序预测两类基线。</p>
+          <div class="bench-caption"><span><b>nMAE ↓</b>　四项基准</span></div>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="CastMind-M1、LLM Reasoning 方法和时序模型在四项基准上的 nMAE，可横向滚动">
+            <table class="data-table" aria-label="CastMind-M1 与同底座模型、LLM Reasoning 方法和时序模型的 nMAE">
+              <thead>
+                <tr><th scope="col" class="bench-group">评测角色</th><th scope="col" class="bench-method">方法</th><th scope="col">FutureCast</th><th scope="col">Time-MMD</th><th scope="col">World2TS</th><th scope="col">CiK</th></tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td class="bench-group">本项目模型</td>
+                  <th scope="row" class="bench-method"><span>本项目模型</span>CastMind-M1</th><td>1.9027</td><td>0.5323</td><td>0.6223</td><td>0.9586</td>
+                </tr>
+                <tr>
+                  <td class="bench-group">同底座基线</td>
+                  <th scope="row" class="bench-method"><span class="bench-role">同底座基线</span>Qwen3.5-4B</th><td>2.3931</td><td>0.5793</td><td>0.6335</td><td>1.0428</td>
+                </tr>
+              </tbody>
+              <tbody>
+                <tr><th class="bench-group" scope="rowgroup" rowspan="2">大模型推理基线</th><th scope="row" class="bench-method"><span>大模型推理基线</span>CastReasoner 9B</th><td>2.4750</td><td>0.6771</td><td>0.6861</td><td>1.2754</td></tr>
+                <tr><th scope="row" class="bench-method">TimeReasoner</th><td>2.3935</td><td>0.5496</td><td>0.6109</td><td>1.0173</td></tr>
+              </tbody>
+              <tbody>
+                <tr><th class="bench-group" scope="rowgroup" rowspan="5">时序预测基线</th><th scope="row" class="bench-method"><span>时序预测基线</span>Chronos-3 Base</th><td>2.3958</td><td>0.5562</td><td>0.6100</td><td>1.1361</td></tr>
+                <tr><th scope="row" class="bench-method">Chronos-2</th><td>2.4455</td><td>0.6070</td><td>0.6159</td><td>1.1960</td></tr>
+                <tr><th scope="row" class="bench-method">TimesFM 3.0</th><td>2.5405</td><td>0.5757</td><td>0.6064</td><td>2.3748</td></tr>
+                <tr><th scope="row" class="bench-method">Moirai 2.0 R-small</th><td>2.4370</td><td>0.6899</td><td>0.6251</td><td>1.0944</td></tr>
+                <tr><th scope="row" class="bench-method">Sundial Base 128M</th><td>2.4705</td><td>0.6699</td><td>0.6067</td><td>1.0417</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="bench-industry" aria-labelledby="tab-industry">
+        <div class="bench-caption">
+          <span><b>nMAE ↓</b>　按相对 Qwen3.5-4B 的降幅排序</span>
+        </div>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="各行业 nMAE，可横向滚动">
+          <table class="data-table" aria-label="CastMind-M1 与 Qwen3.5-4B 在所选行业上的 nMAE">
+            <thead>
+              <tr><th class="bench-method" scope="col">行业</th><th scope="col">Qwen3.5-4B</th><th scope="col">CastMind-M1</th><th scope="col" class="bench-plot">误差降幅</th></tr>
+            </thead>
+            <tbody>
+              <tr><th class="bench-method" scope="row">医疗与公共卫生</th><td>2.0232</td><td><strong>1.5758</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:88.458%"></span>22.11%</div></td></tr>
+              <tr><th class="bench-method" scope="row">零售与销售</th><td>0.3547</td><td><strong>0.2955</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:66.839%"></span>16.71%</div></td></tr>
+              <tr><th class="bench-method" scope="row">能源与电力</th><td>0.7443</td><td><strong>0.6854</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:31.639%"></span>7.91%</div></td></tr>
+              <tr><th class="bench-method" scope="row">气象与气候</th><td>0.5402</td><td><strong>0.4987</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:30.692%"></span>7.67%</div></td></tr>
+              <tr><th class="bench-method" scope="row">农业与农产品</th><td>0.6425</td><td><strong>0.6015</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:25.534%"></span>6.38%</div></td></tr>
+              <tr><th class="bench-method" scope="row">公共安全与应急</th><td>1.4635</td><td><strong>1.3729</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:24.771%"></span>6.19%</div></td></tr>
+              <tr><th class="bench-method" scope="row">环境与空气质量</th><td>0.9820</td><td><strong>0.9384</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:17.746%"></span>4.44%</div></td></tr>
+              <tr><th class="bench-method" scope="row">云计算与资源运维</th><td>1.7234</td><td><strong>1.6482</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:17.456%"></span>4.36%</div></td></tr>
+              <tr><th class="bench-method" scope="row">宏观经济与就业</th><td>0.6080</td><td><strong>0.5833</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:16.257%"></span>4.06%</div></td></tr>
+              <tr><th class="bench-method" scope="row">交通与出行</th><td>0.5058</td><td><strong>0.4949</strong></td><td class="bench-plot"><div class="bench-change"><span class="bench-track" style="--length:8.616%"></span>2.15%</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bench-study bench-study-latest">
+        <h3>CastMind-M1 · 能源与电力</h3>
+        <p class="bench-intro">在全部样本上，CastMind-M1 的 MAE 为 0.3932，是表列方案中最低的结果。分基准结果与各方法对照如下。</p>
+        <div class="bench-caption"><span><b>MAE ↓</b>　全部样本与六项 Benchmark</span></div>
+        <details class="bench-notes">
+          <summary>展开查看完整基线对照</summary>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="CastMind-M1 与各基线在能源与电力全部样本及六项 Benchmark 上的 MAE，可横向滚动">
+            <table class="data-table" aria-label="能源与电力任务各预测方案的 MAE">
+              <thead>
+                <tr><th scope="col" class="bench-method">预测方案</th><th scope="col">全部样本</th><th scope="col">Time-MMD</th><th scope="col">CiK</th><th scope="col">fev-text</th><th scope="col">World2TS</th><th scope="col">Gift-eval-CTX</th><th scope="col">fev-bench</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row" class="bench-method">Chronos-2</th><td>0.8270</td><td>0.3365</td><td>4.4259</td><td>0.5688</td><td>0.7058</td><td>0.5708</td><td>0.3692</td></tr>
+                <tr><th scope="row" class="bench-method">Chronos-3</th><td>0.5724</td><td>0.3144</td><td>1.8405</td><td>0.5568</td><td>0.7005</td><td>0.5701</td><td>0.3170</td></tr>
+                <tr><th scope="row" class="bench-method">TimesFM 3.0</th><td>0.8666</td><td>0.3192</td><td>4.9022</td><td>0.5748</td><td>0.7150</td><td>0.5578</td><td>0.3745</td></tr>
+                <tr><th scope="row" class="bench-method">Moirai 2.0</th><td>0.8159</td><td>0.3980</td><td>3.8942</td><td>0.5937</td><td>0.7277</td><td>0.5851</td><td>0.4099</td></tr>
+                <tr><th scope="row" class="bench-method">Sundial</th><td>0.7951</td><td>0.3890</td><td>3.7981</td><td>0.5769</td><td>0.7143</td><td>0.5253</td><td>0.4585</td></tr>
+                <tr><th scope="row" class="bench-method">TimeReasoner + DeepSeek Flash</th><td>0.7038</td><td>0.2542</td><td>3.0312</td><td>0.6540</td><td>0.7502</td><td>0.6224</td><td>0.4415</td></tr>
+                <tr><th scope="row" class="bench-method">CastReasoner 9B</th><td>0.5998</td><td>0.3508</td><td>1.9792</td><td>0.5548</td><td>0.7370</td><td>0.5684</td><td>0.4316</td></tr>
+                <tr><th scope="row" class="bench-method">CastMind + Qwen3.5-4B</th><td>0.5737</td><td>0.3276</td><td>1.7759</td><td>0.5602</td><td>0.7338</td><td>0.5526</td><td>0.3489</td></tr>
+                <tr class="highlight-row"><th scope="row" class="bench-method">CastMind-M1</th><td>0.3932</td><td>0.2307</td><td>0.5931</td><td>0.4985</td><td>0.7102</td><td>0.5352</td><td>0.3197</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="bench-result">在表列的九种方法中，CastMind-M1 在 Time-MMD、CiK 和 fev-text 上的 MAE 最低，Chronos-3 在 World2TS 和 fev-bench 上最低，Sundial 在 Gift-eval-CTX 上最低。</p>
+        <p class="bench-scope">该表报告 MAE，与上方通用评测和分行业评测的 nMAE 分开展示。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 Industry Case Studies ===== -->
+  <section id="cases" class="alt-bg">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">行业案例</h2>
+      </div>
+
+      <section class="case-domain-overview" aria-labelledby="case-domain-title">
+        <div class="case-domain-header">
+          <div class="section-kicker" lang="en">ONE FOUNDATION, MANY TEMPORAL WORLDS</div>
+          <h3 id="case-domain-title">面向复杂世界的时序智能</h3>
+          <p>以跨领域泛化为目标，探索多样场景中的状态认知、预测与决策支持。</p>
+        </div>
+
+        <div class="case-domain-grid">
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="energy" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">ENERGY</small>
+            </div>
+            <h4>能源电力</h4>
+            <p>围绕电力负荷与光伏功率预测，结合气象和日历情境理解供需波动与出力变化。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="industry" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">INDUSTRY</small>
+            </div>
+            <h4>工业运维</h4>
+            <p>从传感器与运行记录中发现异常，追踪设备状态演化。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="weather" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">WEATHER</small>
+            </div>
+            <h4>气象环境</h4>
+            <p>刻画多变量时空关联，分析气象演变与环境趋势。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="finance" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">FINANCE</small>
+            </div>
+            <h4>金融经济</h4>
+            <p>对齐市场序列与事件信息，识别状态变化与不确定性。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="mobility" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">MOBILITY</small>
+            </div>
+            <h4>交通出行</h4>
+            <p>结合路网状态与突发事件，推理流量演化和出行需求。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+
+          <article class="case-domain-card">
+            <div class="case-domain-label">
+              <canvas class="case-domain-icon" data-domain="science" width="72" height="72" aria-hidden="true"></canvas>
+              <small lang="en">AI FOR SCIENCE</small>
+            </div>
+            <h4>科学发现</h4>
+            <p>面向观测与实验序列，探索复杂系统中的动态规律。</p>
+            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <p class="section-lead case-intro">下图对比 <span class="case-model-name">Chronos-3 Base</span><span> 的初始预测、CastMind 调整后的预测和实测值。</span></p>
+
+      <div class="case-tabs" role="tablist" aria-label="行业案例" hidden>
+        <button type="button" role="tab" id="tab-store" aria-controls="case-store" aria-selected="true">商贸零售</button>
+        <button type="button" role="tab" id="tab-parking" aria-controls="case-parking" aria-selected="false">能源电力</button>
+        <button type="button" role="tab" id="tab-cloud" aria-controls="case-cloud" aria-selected="false">云计算服务</button>
+      </div>
+
+      <article class="case-study" id="case-store" role="tabpanel" aria-labelledby="tab-store">
+        <h3>同是周一，促销日能多卖多少？</h3>
+        <p>11 月 10 日有促销，17 日没有。初始预测把 17 日的销售额估得更高。结合促销排期后，CastMind 预计 10 日的销售额比 17 日高 <strong>4,000</strong>，实际高出 <strong>3,458</strong>。</p>
+        <figure data-chart="store">
+          <figcaption>Rossmann · 28 天销售额<span>MAE　1,412.21 → <strong>748.68</strong></span></figcaption>
+          <p>营业日历还标出了 11 月 19 日周三闭店。当天的销售额预测从 6,189 调整为 0，与实测一致。</p>
+        </figure>
+      </article>
+
+      <article class="case-study" id="case-parking" role="tabpanel" aria-labelledby="tab-parking">
+        <h3>停车楼白天用电少，夜间预测也要调低吗？</h3>
+        <p>11 月 23 日至 25 日，停车楼白天的最低负荷都不到 6 千瓦，入夜后又回到 9 千瓦以上。预测 26 日用电时，CastMind 只把<strong>早 8 点到下午 4 点</strong>的预测各调低 0.5 千瓦。</p>
+        <figure data-chart="parking">
+          <figcaption>World2TS · 24 小时用电负荷<span>MAE　0.345 → <strong>0.175</strong> 千瓦</span></figcaption>
+          <p>这 9 个小时的 MAE 从 0.705 降到 0.250 千瓦。如果全天都调低 0.5 千瓦，全天 MAE 反而会升到 0.350 千瓦。</p>
+        </figure>
+      </article>
+
+      <article class="case-study" id="case-cloud" role="tabpanel" aria-labelledby="tab-cloud">
+        <h3>两周后需要多少个云实例？</h3>
+        <p>预订记录显示，8 月 1 日起预订量将从 19 增至 129。初始预测仍在 2,700 个实例附近波动。CastMind 逐日加大上调幅度，把 8 月 10 日的用量预测从 2,683 个调至 <strong>2,823 个</strong>。</p>
+        <figure data-chart="cloud">
+          <figcaption>Cloud Dataset · 14 天云实例用量<span>MAE　87.00 → <strong>18.93</strong> 个</span></figcaption>
+          <p>8 月 10 日实际用到 2,845 个实例。当天低估的数量从 162 个减到 22 个。运维团队可以将逐日预测与可用容量对照，判断哪天需要扩容。</p>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 05 Quickstart & Local Deployment ===== -->
+  <section id="quickstart">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">在本地接入门店销量预测流程</h2>
+        <p class="section-lead">用 vLLM 在本地启动 CastMind-M1，再通过 Harness 传入近 30 天的日销量、促销排期和往期活动记录。补货系统可以读取逐日销量预测，店长也可以查看每次调整的日期、幅度和原因。</p>
+      </div>
+
+      <div class="quickstart-box">
+        <div class="qs-header">
+          <div class="qs-tabs" id="qsTabs">
+            <button class="qs-tab active" data-qs="0" type="button">1. 安装</button>
+            <button class="qs-tab" data-qs="1" type="button">2. 启动模型</button>
+            <button class="qs-tab" data-qs="2" type="button">3. 接口示例</button>
+          </div>
+          <button class="qs-copy-btn" id="qsCopyBtn" type="button" aria-live="polite">复制代码</button>
+        </div>
+        <div class="qs-code" id="qsCode"></div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="affiliation-links">
+          <a href="https://www.ustc.edu.cn/" target="_blank" rel="noopener">中国科学技术大学</a>
+          <a href="https://cogskl.iflytek.com/" target="_blank" rel="noopener">认知智能全国重点实验室</a>
+          <a href="https://ustcagi.github.io/" target="_blank" rel="noopener">AGI 研究组</a>
+        </div>
+        <p class="footer-acknowledgment"><strong>致谢：</strong>感谢华为2012实验室、华为昇腾提供算力支撑。</p>
+      </div>
+      <a href="#overview">返回顶部 ↑</a>
+    </div>
+  </footer>
+
+  <!-- ===== Interactive Scripts ===== -->
+  <script src="./i18n.js?v=24"></script>
+  <script>
+    const homeUrl = new URL(window.location.href);
+    homeUrl.hash = "";
+    document.getElementById("homeLink").href = homeUrl.href;
+
+    // 资源地址在此统一维护；尚未配置公开地址的入口会隐藏。
+    const resourceLinks = {
+      github: "https://github.com/castmind/castmind",
+      huggingface: "https://huggingface.co/USTC-AGI/CastMind-M1",
+      modelscope: ""
+    };
+    document.querySelectorAll("[data-resource]").forEach(link => {
+      const url = resourceLinks[link.dataset.resource]?.trim();
+      if (url) {
+        link.href = url;
+        link.hidden = false;
+      } else {
+        link.hidden = true;
+      }
+    });
+    document.querySelectorAll(".nav-resources").forEach(resources => {
+      if (!resources.querySelector("a[data-resource]:not([hidden])")) resources.closest("li").hidden = true;
+    });
+
+    const menu = document.querySelector(".menu-toggle");
+    const links = document.getElementById("navLinks");
+    const navbar = menu.closest(".navbar");
+    function toggleMenu(open) {
+      menu.setAttribute("aria-expanded", open);
+      links.classList.toggle("open", open);
+    }
+    menu.addEventListener("click", event => {
+      const open = !links.classList.contains("open");
+      toggleMenu(open);
+      if (open && event.detail === 0) links.querySelector("a").focus();
+    });
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target) && links.classList.contains("open")) toggleMenu(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && links.classList.contains("open")) {
+        toggleMenu(false);
+        menu.focus();
+      }
+    });
+    document.addEventListener("focusin", event => {
+      if (links.classList.contains("open") && !navbar.contains(event.target)) toggleMenu(false);
+    });
+    const compactMenu = window.matchMedia(isEnglish ? "(max-width: 1200px)" : "(max-width: 900px)");
+    function updateMenuLayout() {
+      navbar.classList.toggle("compact-nav", compactMenu.matches);
+      toggleMenu(false);
+    }
+    compactMenu.addEventListener("change", updateMenuLayout);
+    updateMenuLayout();
+
+    function selectButton(buttons, active) {
+      buttons.forEach(button => {
+        button.classList.toggle("active", button === active);
+        button.setAttribute("aria-pressed", button === active);
+      });
+    }
+
+    // 1. Protocol tabs
+    const protoTabs = document.querySelectorAll(".proto-tab-btn");
+    protoTabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectButton(protoTabs, btn);
+        document.querySelectorAll(".proto-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === btn.getAttribute("aria-controls"));
+        });
+      });
+    });
+
+    // 2. Protocol 4-Step Interactive Terminal (Retail Promotion Scenario)
+    const protocolStepsData = [
+      {
+        title: "step-01-evidence.json",
+        code: `{
+  <span class="tok-key">"protocol"</span>: <span class="tok-str">"castmind-harness/v1"</span>,
+  <span class="tok-key">"turn"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"action"</span>: <span class="tok-str">"retrieve_context"</span>,
+  <span class="tok-key">"arguments"</span>: {
+    <span class="tok-key">"target_window"</span>: <span class="tok-str">"2026-11-11..2026-11-14"</span>,
+    <span class="tok-key">"business_event"</span>: <span class="tok-str">"store_promotion"</span>,
+    <span class="tok-key">"query_history"</span>: <span class="tok-str">"matched_promotion_lift_profile"</span>
+  },
+  <span class="tok-key">"harness_feedback"</span>: {
+    <span class="tok-key">"matched_periods"</span>: [<span class="tok-str">"2026-06-18"</span>, <span class="tok-str">"2025-11-11"</span>],
+    <span class="tok-key">"median_lift_ratio"</span>: <span class="tok-num">1.28</span>,
+    <span class="tok-key">"post_promo_dip_days"</span>: <span class="tok-num">2</span>,
+    <span class="tok-key">"lag_aligned"</span>: <span class="tok-num">true</span>
+  }
+}`
+      },
+      {
+        title: "step-02-simulate.json",
+        code: `{
+  <span class="tok-key">"protocol"</span>: <span class="tok-str">"castmind-harness/v1"</span>,
+  <span class="tok-key">"turn"</span>: <span class="tok-num">2</span>,
+  <span class="tok-key">"action"</span>: <span class="tok-str">"simulate_candidate"</span>,
+  <span class="tok-key">"candidate_id"</span>: <span class="tok-str">"cand_02"</span>,
+  <span class="tok-key">"operations"</span>: [
+    {
+      <span class="tok-key">"op"</span>: <span class="tok-str">"local_scale"</span>,
+      <span class="tok-key">"step_range"</span>: [<span class="tok-num">11</span>, <span class="tok-num">14</span>],
+      <span class="tok-key">"factor"</span>: <span class="tok-num">1.26</span>,
+      <span class="tok-key">"rationale"</span>: <span class="tok-str">${JSON.stringify(translate("参考往期同类促销的销量涨幅，将活动期间的预测上调 26%"))}</span>
+    },
+    {
+      <span class="tok-key">"op"</span>: <span class="tok-str">"local_scale"</span>,
+      <span class="tok-key">"step_range"</span>: [<span class="tok-num">15</span>, <span class="tok-num">16</span>],
+      <span class="tok-key">"factor"</span>: <span class="tok-num">0.91</span>,
+      <span class="tok-key">"rationale"</span>: <span class="tok-str">${JSON.stringify(translate("往期活动结束后销量会回落两天，将这两天的预测下调 9%"))}</span>
+    }
+  ]
+}`
+      },
+      {
+        title: "step-03-verify.json",
+        code: `{
+  <span class="tok-key">"protocol"</span>: <span class="tok-str">"castmind-harness/v1"</span>,
+  <span class="tok-key">"turn"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"action"</span>: <span class="tok-str">"verify_constraints"</span>,
+  <span class="tok-key">"candidate_id"</span>: <span class="tok-str">"cand_02"</span>,
+  <span class="tok-key">"checks"</span>: {
+    <span class="tok-key">"non_negative_bound"</span>: <span class="tok-str">"PASS"</span>,
+    <span class="tok-key">"historical_volatility_guard"</span>: <span class="tok-str">"PASS"</span>,
+    <span class="tok-key">"boundary_continuity"</span>: <span class="tok-str">"PASS"</span>,
+    <span class="tok-key">"anomalies_flagged"</span>: []
+  },
+  <span class="tok-key">"status"</span>: <span class="tok-str">"READY_FOR_MODEL_COMPARISON"</span>
+}`
+      },
+      {
+        title: "step-04-commit.json",
+        code: `{
+  <span class="tok-key">"protocol"</span>: <span class="tok-str">"castmind-harness/v1"</span>,
+  <span class="tok-key">"turn"</span>: <span class="tok-num">4</span>,
+  <span class="tok-key">"action"</span>: <span class="tok-str">"commit_forecast"</span>,
+  <span class="tok-key">"selected"</span>: <span class="tok-str">"cand_02"</span>,
+  <span class="tok-key">"fallback_available"</span>: [<span class="tok-str">"base_forecast"</span>, <span class="tok-str">"cand_01"</span>],
+  <span class="tok-key">"audit_trail"</span>: {
+    <span class="tok-key">"evidence_refs"</span>: [<span class="tok-str">"promo_calendar_q4"</span>, <span class="tok-str">"hist:2026-06-18"</span>],
+    <span class="tok-key">"signal_status"</span>: <span class="tok-str">"VERIFIED_NEW_SIGNAL"</span>,
+    <span class="tok-key">"local_inference_only"</span>: <span class="tok-num">true</span>
+  }
+}`
+      }
+    ];
+
+    // Keep implementation details with the step they explain.
+    document.querySelectorAll(".proto-step").forEach((step, index) => {
+      const terminal = document.createElement("div");
+      terminal.className = "protocol-terminal";
+      const {title, code} = protocolStepsData[index];
+      terminal.innerHTML = `
+        <div class="terminal-bar">
+          <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="terminal-title">${title}</div>
+        </div>
+        <div class="terminal-body" tabindex="0" aria-label="${translate("交互示例 JSON")}">${code}</div>`;
+      step.append(terminal);
+    });
+
+    // 3. Display all sections when scripting is unavailable.
+    function setupViews(selector) {
+      const tabs = [...document.querySelectorAll(selector + " button")];
+      const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+      function selectView(index) {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute("aria-selected", i === index);
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+      }
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => selectView(i));
+        tab.addEventListener("keydown", event => {
+          const next = {
+            ArrowRight: (i + 1) % tabs.length,
+            ArrowLeft: (i + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          selectView(next);
+          tabs[next].focus();
+        });
+      });
+      selectView(0);
+      tabs[0].parentElement.hidden = false;
+    }
+    setupViews(".bench-tabs");
+
+    // 4. Quickstart Interactive Code Tabs (Retail Promotion Scenario)
+    const qsSnippets = [
+      `# ${translate("在 CastMind Harness 源码根目录安装")}
+python -m pip install -e .`,
+      `# ${translate("将模型路径替换为本地权重目录")}
+vllm serve ./CastMind-M1 \\
+  --served-model-name CastMind-M1 \\
+  --enable-auto-tool-choice \\
+  --tool-call-parser hermes \\
+  --port 8000`,
+      `# ${translate("Python 接口示意")}
+from castmind import (
+    CastMindHarness, ForecastRequest
+)
+
+harness = CastMindHarness(
+    model="CastMind-M1",
+    base_url="http://localhost:8000/v1",
+    base_forecaster="chronos-3-base"
+)
+
+# ${translate("近 30 天日销量、促销排期、往期活动记录")}
+def predict(sales, schedule, past_promos):
+    result = harness.run(ForecastRequest(
+        history=sales,
+        context=schedule,
+        external_store=past_promos
+    ))
+    return (
+        result.forecast_curve,
+        result.audit_trail
+    )`
+    ];
+
+    const qsCode = document.getElementById("qsCode");
+    const qsTabs = document.querySelectorAll(".qs-tab");
+    const qsCopyBtn = document.getElementById("qsCopyBtn");
+    const copyLabel = translate("复制代码");
+    let currentQs = 0;
+
+    function setQs(idx) {
+      currentQs = idx;
+      selectButton(qsTabs, qsTabs[idx]);
+      qsCopyBtn.textContent = copyLabel;
+      qsCode.scrollLeft = 0;
+      qsCode.textContent = qsSnippets[idx];
+    }
+    qsTabs.forEach((t) => t.addEventListener("click", () => setQs(Number(t.dataset.qs))));
+    setQs(0);
+
+    let copyTimer;
+    qsCopyBtn.addEventListener("click", async () => {
+      const index = currentQs;
+      try {
+        await navigator.clipboard.writeText(qsSnippets[index]);
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(qsCode);
+        if (!document.execCommand("copy")) {
+          qsCopyBtn.textContent = translate("请手动复制");
+          return;
+        }
+        selection.removeAllRanges();
+      }
+      if (index === currentQs) {
+        clearTimeout(copyTimer);
+        qsCopyBtn.textContent = translate("已复制 ✓");
+        copyTimer = setTimeout(() => { qsCopyBtn.textContent = copyLabel; }, 1600);
+      }
+    });
+
+    // Decorative waveforms for the application overview.
+    (() => {
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--blue-600').trim();
+      const domains = {
+        energy: ['M13 2 4 14h7l-1 8 10-12h-7z', 3.5, 0.4],
+        mobility: ['M4 21 8 3h8l4 18M12 4v3m0 3v3m0 3v4', 3.9, 0.8],
+        weather: ['M5 15a4 4 0 0 1-.2-8A6.8 6.8 0 0 1 17.2 8H18a3.5 3.5 0 0 1 0 7ZM7 18v3m5-3v3m5-3v3', 4.4, 1.4],
+        finance: ['M3 3v18h18M6 15l5-5 4 2 6-7m-5 0h5v5', 5.6, 0.1],
+        industry: ['M3 21V9l7 4V8l7 4V4h4v17zM7 17h1m4 0h1m4 0h1', 6.1, 0.45],
+        science: ['M9 3h6m-5 0v7l-6 9a1.3 1.3 0 0 0 1.1 2h13.8a1.3 1.3 0 0 0 1.1-2l-6-9V3M7 16h10', 6.6, 1.2]
+      };
+
+      for (const card of document.querySelectorAll('.case-domain-card')) {
+        const icon = card.querySelector('.case-domain-icon');
+        const wave = card.querySelector('.case-domain-wave');
+        const [path, cycles, phase] = domains[icon.dataset.domain];
+        const iconContext = icon.getContext('2d');
+        const waveContext = wave.getContext('2d');
+
+        if (iconContext) {
+          iconContext.scale(icon.width / 24, icon.height / 24);
+          iconContext.strokeStyle = accent;
+          iconContext.lineWidth = 1.65;
+          iconContext.lineJoin = 'round';
+          iconContext.lineCap = 'round';
+          iconContext.stroke(new Path2D(path));
+        }
+
+        if (!waveContext) continue;
+
+        const { width, height } = wave;
+        const intervals = 120;
+        const wavePath = new Path2D();
+
+        for (let point = 0; point <= intervals; point++) {
+          const position = point / intervals;
+          const angle = position * Math.PI * 2 * cycles + phase;
+          const signal = Math.sin(angle) + 0.32 * Math.sin(angle * 2.4 + phase)
+            + 0.24 * Math.sin(position * Math.PI * 2 * 1.2);
+          const x = position * width;
+          const y = height * (0.47 - 0.18 * signal);
+
+          if (point === 0) wavePath.moveTo(x, y);
+          else wavePath.lineTo(x, y);
+        }
+
+        const area = new Path2D(wavePath);
+        area.lineTo(width, height);
+        area.lineTo(0, height);
+        area.closePath();
+
+        const gradient = waveContext.createLinearGradient(0, height * 0.2, 0, height);
+        gradient.addColorStop(0, accent + '27');
+        gradient.addColorStop(1, accent + '00');
+        waveContext.fillStyle = gradient;
+        waveContext.fill(area);
+        waveContext.strokeStyle = accent + '67';
+        waveContext.lineWidth = 2.2;
+        waveContext.stroke(wavePath);
+      }
+    })();
+
+    // 5. Interactive case studies.
+    (() => {
+      const samples = {
+        store: {
+          start: "2014-11-04T00:00:00Z",
+          history: [5869,4998,5174,4212,4236,0,10654,7820,6965,6533,6601,4113,0,5573,4961,5003,5124,5454,3901,0,9642,11091,6792,8010,0,5167,0,10851,9307,7205,6318,7005,4257,0,5688,5729,6074,5187,5396,4365,0,9292,8007,6487,6517,6390,3970,0,5506,5041,5096,6792,0,5564,0,11488],
+          actual: [9354,8180,7611,7583,4717,0,9189,7500,6976,7065,6737,4262,0,5731,5778,0,7203,6063,4789,0,10756,7774,7393,7990,9185,5685,0,11658],
+          initial: [8406,6948,6616,6024,4507,4,6906,6408,6054,6000,5627,4661,152,7576,6758,6189,5932,5561,4606,0,7210,6848,6236,6237,5652,4542,0,7115],
+          adjusted: [8406,6948,6616,6400,4507,0,9500,8500,6700,6600,6300,4661,0,5500,5200,0,5700,5450,4500,0,9500,8500,6700,6600,6300,4500,0,9500]
+        },
+        parking: {
+          start: "2017-11-26T00:00:00Z",
+          history: [9.42179966,9.48180008,9.30179977,9.18179989,9.30179977,9.30179977,9.18179989,7.2013998,6.54129982,6.9612999,7.50139999,7.44140005,8.04150009,8.2816,8.04150009,7.7414999,8.40159988,10.20199966,10.86209965,10.74209976,9.90190029,11.76229954,9.78190041,9.24180031,9.18179989,9.24180031,9.30179977,9.30179977,9.18179989,9.18179989,9.18179989,7.26140022,5.82110023,5.88110018,5.82110023,5.82110023,5.82110023,5.88110018,5.70109987,5.94110012,5.82110023,9.24180031,10.08189964,9.96189976,9.36180019,10.74209976,10.08189964,9.0618,9.12170029,9.18179989,9.18179989,9.24180031,9.18179989,9.42179966,9.48180008,7.56150007,5.94110012,6.18120003,6.60129976,6.36119986,7.2013998,7.44140005,9.0618,9.42179966,6.66130018,10.02190018,9.72189999,12.84249973,11.52219963,9.72189999,9.48180008,9.42179966,9.48180008,9.42179966,9.24180031,9.24180031,9.30179977,9.24180031,9.18179989,7.14139986,5.94110012,5.94110012,6.0012002,6.0012002,5.76109982,6.30119991,6.36119986,6.30119991,6.30119991,9.6019001,9.42179966,9.84189987,9.42179966,9.6019001,9.42179966,9.66189957],
+          actual: [9.36180019,9.18179989,9.18179989,9.42179966,9.42179966,9.36180019,9.24180031,7.2013998,5.88110018,5.94110012,6.12120008,6.30119991,6.48129988,6.66130018,6.30119991,7.32140017,6.4211998,9.54179955,9.78190041,9.78190041,9.78190041,9.78190041,9.48180008,9.42179966],
+          initial: [9.38629627,9.35149193,9.32226562,9.3117485,9.29488564,9.32130241,9.29578209,7.46882534,6.45547724,6.55720758,6.7287426,6.78790665,7.17334843,7.38922024,7.53962374,7.63251925,7.50851536,9.77343941,10.00712872,10.11920929,9.76367378,9.77968884,9.60004807,9.49924469],
+          adjusted: [9.38629627,9.35149193,9.32226562,9.3117485,9.29488564,9.32130241,9.29578209,7.46882534,5.95547724,6.05720758,6.2287426,6.28790665,6.67334843,6.88922024,7.03962374,7.13251925,7.00851536,9.77343941,10.00712872,10.11920929,9.76367378,9.77968884,9.60004807,9.49924469]
+        },
+        cloud: {
+          start: "2025-07-28T00:00:00Z",
+          history: [2238,2277,2317,2461,2341,2318,2318,2344,2290,2331,2257,2378,2388,2376,2422,2434,2397,2500,2495,2495,2492,2294,2330,2130,2178,2179,2158,2106,2062,2007,1990,2051,2072,2012,2362,2384,2382,2381,2384,2484,2480,2482,2371,2545,2550,2553,2566,2576,2575,2581,2580,2629,2646,2731,2682,2685],
+          actual: [2698,2732,2734,2761,2768,2769,2763,2764,2773,2815,2824,2825,2845,2845],
+          initial: [2692,2698,2695,2703,2693,2699,2696,2700,2689,2692,2690,2688,2680,2683],
+          adjusted: [2692,2708.76923077,2716.53846154,2735.30769231,2736.07692308,2752.84615385,2760.61538462,2775.38461538,2775.15384615,2788.92307692,2797.69230769,2806.46153846,2809.23076923,2823]
+        }
+      };
+      const scales = {
+        store: { unit: translate('日销售额'), precision: 0, bounds: [0, 12000, 3000], minutes: 1440,
+          focus: 6, ticks: [-56, -42, -28, -14, 0, 6, 13, 20, 27] },
+        parking: { unit: translate('用电负荷 (千瓦)'), precision: 2, bounds: [5, 13, 2], minutes: 60,
+          focus: 12, ticks: [-96, -72, -48, -24, 0, 12, 23] },
+        cloud: { unit: translate('云实例数 (个)'), precision: 0, bounds: [1900, 2900, 250], zoomBounds: [2650, 2850, 50], minutes: 1440,
+          focus: 13, ticks: [-56, -42, -28, -14, 0, 4, 13] }
+      };
+      const lines = [
+        {key: 'actual', name: translate('实测'), color: '#183852'},
+        {key: 'initial', name: translate('初始预测'), color: '#b85b13'},
+        {key: 'adjusted', name: 'CastMind', color: '#1d63dc'}
+      ];
+
+      const historyLabel = translate('历史');
+      const forecastWindow = translate('预测期');
+      const zoomLabel = translate('放大预测期');
+      const fullTimelineLabel = translate('查看完整走势');
+      const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function makeChart(figure) {
+        const key = figure.dataset.chart;
+        const {history, actual, initial, adjusted, start} = samples[key];
+        const {unit, bounds, minutes, precision, ticks, focus} = scales[key];
+        const first = -history.length;
+        const last = actual.length - 1;
+        const format = new Intl.NumberFormat(isEnglish ? 'en' : 'zh-CN', {maximumFractionDigits: precision});
+        const chartLabel = isEnglish ? `${unit}. Use the left and right arrow keys to inspect values.` : `${unit}，用左右方向键查看各时刻的数值`;
+        const separator = isEnglish ? ', ' : '，';
+        const chart = document.createElement('div');
+        chart.className = 'case-chart';
+        chart.innerHTML = `
+          <svg role="slider" tabindex="0" aria-label="${chartLabel}"></svg>
+          <div class="case-readings">
+            <b class="case-date"></b>
+            ${lines.map(l => `<span class="${l.key}" style="--line:${l.color}"><em>${l.name}</em><b></b></span>`).join('')}
+            <button class="case-zoom" type="button">${zoomLabel}</button>
+          </div>`;
+        figure.querySelector('figcaption').after(chart);
+        const plot = chart.querySelector('svg');
+        const zoom = chart.querySelector('button');
+        const stamp = chart.querySelector('.case-date');
+        const values = chart.querySelectorAll('span b');
+        const measure = chart.querySelector('.actual em');
+        let detail = false, current = focus, pinned = focus, left, x, y, cursor;
+        const date = i => new Date(Date.parse(start) + i * minutes * 60000);
+        function label(i, full = false) {
+          const t = date(i);
+          const day = (t.getUTCMonth() + 1) + '/' + t.getUTCDate();
+          const hour = String(t.getUTCHours()).padStart(2, '0') + ':00';
+          if (minutes === 60) return full ? day + ' ' + hour : (detail || t.getUTCHours() ? hour : day);
+          if (!full) return day;
+          const weekday = t.getUTCDay();
+          return isEnglish ? `${day} ${weekdayNames[weekday]}` : day + ' 周' + '日一二三四五六'[weekday];
+        }
+
+        function select(i) {
+          current = Math.max(left, Math.min(last, i));
+          const point = current < 0 ? [history[current - first]] : [actual[current], initial[current], adjusted[current]];
+          const text = point.map(n => format.format(n));
+          stamp.textContent = label(current, true);
+          measure.textContent = current < 0 ? historyLabel : lines[0].name;
+          values.forEach((v, j) => { v.textContent = text[j] ?? '—'; });
+          plot.setAttribute('aria-valuenow', current);
+          plot.setAttribute('aria-valuetext', stamp.textContent + separator + text.map((v, j) => (current < 0 ? historyLabel : lines[j].name) + ' ' + v).join(separator));
+          cursor.setAttribute('transform', `translate(${x(current)} 0)`);
+          cursor.querySelectorAll('circle').forEach(dot => {
+            const n = point[dot.dataset.index];
+            dot.setAttribute('visibility', n == null ? 'hidden' : 'visible');
+            if (n != null) dot.setAttribute('cy', y(n));
+          });
+        }
+
+        function draw() {
+          const w = plot.clientWidth, h = plot.clientHeight;
+          if (!w) return;
+          const small = w < 600;
+          const pad = (minutes === 1440 ? 48 : 35) - (small ? 6 : 0);
+          const edge = w - 9, top = 34, bottom = h - 32;
+          const [lo, hi, step] = (detail && scales[key].zoomBounds) || bounds;
+          left = detail ? 0 : first;
+          x = i => pad + (i - left) * (edge - pad) / (last - left);
+          y = n => bottom - (n - lo) * (bottom - top) / (hi - lo);
+          const split = detail ? pad : x(-0.5);
+          const parts = [
+            `<rect x="${split}" y="${top}" width="${edge-split}" height="${bottom-top}" fill="#eef5ff"/>`,
+            `<text x="${pad}" y="19">${unit}</text>`,
+            `<text x="${edge}" y="19" text-anchor="end" fill="#1d63dc">${forecastWindow}</text>`
+          ];
+          if (w > (isEnglish ? 450 : 310)) {
+            const hint = translate(small ? '滑动查看数值' : '移动指针或点按曲线查看数值');
+            parts.push(`<text x="${w/2}" y="19" text-anchor="middle" fill="#64748b">${hint}</text>`);
+          }
+          for (let n = lo; n <= hi; n += step) {
+            parts.push(`<path d="M${pad} ${y(n)} H${edge}" stroke="#dfe8f2"/>
+              <text x="${pad-8}" y="${y(n)+4}" text-anchor="end">${format.format(n)}</text>`);
+          }
+          let axis = detail ? [0, Math.round(last/4), Math.round(last/2), Math.round(last*3/4), last] : ticks;
+          if (small) axis = axis.filter((_, i) => i % 2 === 0);
+          if (!detail && w < 290) {
+            if (key === 'store') axis = [-56, -28, 0, last];
+            if (key === 'parking') axis = [-96, -48, 0];
+          }
+          axis.forEach(i => {
+            const anchor = i === last ? 'end' : i === left ? 'start' : 'middle';
+            parts.push(`<text x="${x(i)}" y="${bottom+21}" text-anchor="${anchor}">${label(i)}</text>`);
+          });
+          if (!detail) {
+            parts.push(`<path d="M${split} ${top} V${bottom}" stroke="#8eabd3" stroke-dasharray="4 4"/>`);
+          }
+          const line = (points, color, width, dash = '') => {
+            const coords = points.map(([i, n]) => x(i).toFixed(2) + ',' + y(n).toFixed(2)).join(' ');
+            parts.push(`<polyline points="${coords}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash || 'none'}"/>`);
+          };
+          const pairs = arr => arr.map((v,i) => [i,v]);
+          if (!detail) line([...history.map((n,i) => [first+i,n]), [0,actual[0]]], '#8399b1', small ? 1.35 : 1.8);
+          line(pairs(initial), lines[1].color, 2, '5 4');
+          line(pairs(adjusted), lines[2].color, small ? 2.3 : 3);
+          line(pairs(actual), lines[0].color, small ? 1.4 : 1.9);
+          if (x(1)-x(0) > 8) actual.forEach((n,i) => {
+            parts.push(`<circle cx="${x(i)}" cy="${y(n)}" r="2.2" fill="${lines[0].color}"/>`);
+          });
+          parts.push(`<g><path d="M0 ${top} V${bottom}" stroke="#597ca9" stroke-dasharray="3 3"/>
+            ${[1,2,0].map(j => `<circle data-index="${j}" r="${j === 0 ? 3.5 : 5}" stroke="white" stroke-width="1.5" fill="${lines[j].color}"/>`).join('')}</g>`);
+          plot.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          plot.setAttribute('fill', 'currentColor');
+          plot.setAttribute('aria-valuemin', left);
+          plot.setAttribute('aria-valuemax', last);
+          plot.innerHTML = parts.join('');
+          cursor = plot.querySelector('g');
+          select(current);
+        }
+
+        function pointAt(event) {
+          if (!cursor) return;
+          const local = event.clientX - plot.getBoundingClientRect().left;
+          const i = Math.round(left + (local - x(left)) / (x(1)-x(0)));
+          select(i);
+          if (event.type === 'pointerdown' || event.buttons) pinned = current;
+        }
+        plot.addEventListener('pointerdown', pointAt);
+        plot.addEventListener('pointermove', pointAt);
+        plot.addEventListener('pointerleave', () => { if (cursor) select(pinned); });
+        plot.addEventListener('keydown', event => {
+          const next = {ArrowLeft: current-1, ArrowDown: current-1, ArrowRight: current+1,
+            ArrowUp: current+1, Home: left, End: last}[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          select(next);
+          pinned = current;
+        });
+        zoom.addEventListener('click', () => {
+          detail = !detail;
+          zoom.textContent = detail ? fullTimelineLabel : zoomLabel;
+          if (current < 0) current = pinned = focus;
+          draw();
+        });
+        new ResizeObserver(draw).observe(plot);
+        draw();
+      }
+
+      document.querySelectorAll('#cases [data-chart]').forEach(makeChart);
+      setupViews('.case-tabs');
+    })();
+  </script>
 </body>
 </html>
