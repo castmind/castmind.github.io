@@ -209,12 +209,6 @@ const englishCopy = {
   "以跨领域泛化为目标，探索多样场景中的状态认知、预测与决策支持。": "We aim to generalize across domains by exploring state understanding, forecasting, and decision support in diverse settings.",
   "能源电力": "Energy & Power",
   "连接负荷、气象与日历信息，理解供需波动与周期变化。": "Combine power load, weather, and calendar information to understand fluctuations and recurring patterns in supply and demand.",
-  "交通出行": "Transportation & Mobility",
-  "结合路网状态与突发事件，推理流量演化和出行需求。": "Use road network conditions and unexpected events to reason about changes in traffic flow and travel demand.",
-  "气象环境": "Weather & Environment",
-  "刻画多变量时空关联，分析气象演变与环境趋势。": "Model how multiple variables relate across space and time to analyze changes in weather and environmental trends.",
-  "金融经济": "Finance & Economics",
-  "对齐市场序列与事件信息，识别状态变化与不确定性。": "Align market time series with event information to identify shifts in market conditions and uncertainty.",
   "工业运维": "Industrial Operations",
   "从传感器与运行记录中发现异常，追踪设备状态演化。": "Detect anomalies in sensor readings and operating logs, and track changes in equipment condition.",
   "科学发现": "Scientific Discovery",
@@ -225,6 +219,7 @@ const englishCopy = {
   "中国科学技术大学": "University of Science and Technology of China",
   "认知智能全国重点实验室": "State Key Laboratory of Cognitive Intelligence",
   "AGI 研究组": "AGI Research Group",
+  "如果您对 CastMind 有任何问题或建议，欢迎随时联系我们。": "If you have any questions or feedback about CastMind, please feel free to reach out.",
   "致谢：": "Acknowledgments: ",
   "感谢华为2012实验室、华为昇腾提供算力支撑。": "We thank Huawei 2012 Laboratories and Huawei Ascend for providing computing resources."
 };

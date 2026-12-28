@@ -1125,7 +1125,7 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .footer-acknowledgment { margin-top: 4px; }
+    .footer-acknowledgment, .footer-contact { margin-top: 4px; }
     .footer-acknowledgment strong { color: var(--navy-900); }
     footer .affiliation-links { display: flex; flex-wrap: wrap; gap: 3px 12px; }
 
@@ -1720,36 +1720,6 @@
 
           <article class="case-domain-card">
             <div class="case-domain-label">
-              <canvas class="case-domain-icon" data-domain="weather" width="72" height="72" aria-hidden="true"></canvas>
-              <small lang="en">WEATHER</small>
-            </div>
-            <h4>气象环境</h4>
-            <p>刻画多变量时空关联，分析气象演变与环境趋势。</p>
-            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
-          </article>
-
-          <article class="case-domain-card">
-            <div class="case-domain-label">
-              <canvas class="case-domain-icon" data-domain="finance" width="72" height="72" aria-hidden="true"></canvas>
-              <small lang="en">FINANCE</small>
-            </div>
-            <h4>金融经济</h4>
-            <p>对齐市场序列与事件信息，识别状态变化与不确定性。</p>
-            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
-          </article>
-
-          <article class="case-domain-card">
-            <div class="case-domain-label">
-              <canvas class="case-domain-icon" data-domain="mobility" width="72" height="72" aria-hidden="true"></canvas>
-              <small lang="en">MOBILITY</small>
-            </div>
-            <h4>交通出行</h4>
-            <p>结合路网状态与突发事件，推理流量演化和出行需求。</p>
-            <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
-          </article>
-
-          <article class="case-domain-card">
-            <div class="case-domain-label">
               <canvas class="case-domain-icon" data-domain="science" width="72" height="72" aria-hidden="true"></canvas>
               <small lang="en">AI FOR SCIENCE</small>
             </div>
@@ -1831,13 +1801,17 @@
           <a href="https://ustcagi.github.io/" target="_blank" rel="noopener">AGI 研究组</a>
         </div>
         <p class="footer-acknowledgment"><strong>致谢：</strong>感谢华为2012实验室、华为昇腾提供算力支撑。</p>
+        <p class="footer-contact">
+          <span>如果您对 CastMind 有任何问题或建议，欢迎随时联系我们。</span>
+          <a href="mailto:mycheng@ustc.edu.cn">mycheng@ustc.edu.cn</a>
+        </p>
       </div>
       <a href="#overview">返回顶部 ↑</a>
     </div>
   </footer>
 
   <!-- ===== Interactive Scripts ===== -->
-  <script src="./i18n.js?v=24"></script>
+  <script src="./i18n.js?v=25"></script>
   <script>
     const homeUrl = new URL(window.location.href);
     homeUrl.hash = "";
@@ -2110,9 +2084,6 @@ def predict(sales, schedule, past_promos):
       const accent = getComputedStyle(document.documentElement).getPropertyValue('--blue-600').trim();
       const domains = {
         energy: ['M13 2 4 14h7l-1 8 10-12h-7z', 3.5, 0.4],
-        mobility: ['M4 21 8 3h8l4 18M12 4v3m0 3v3m0 3v4', 3.9, 0.8],
-        weather: ['M5 15a4 4 0 0 1-.2-8A6.8 6.8 0 0 1 17.2 8H18a3.5 3.5 0 0 1 0 7ZM7 18v3m5-3v3m5-3v3', 4.4, 1.4],
-        finance: ['M3 3v18h18M6 15l5-5 4 2 6-7m-5 0h5v5', 5.6, 0.1],
         industry: ['M3 21V9l7 4V8l7 4V4h4v17zM7 17h1m4 0h1m4 0h1', 6.1, 0.45],
         science: ['M9 3h6m-5 0v7l-6 9a1.3 1.3 0 0 0 1.1 2h13.8a1.3 1.3 0 0 0 1.1-2l-6-9V3M7 16h10', 6.6, 1.2]
       };
