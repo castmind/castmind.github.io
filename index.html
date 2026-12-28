@@ -1078,6 +1078,12 @@
     }
 
     .qs-code { scrollbar-color: #3f5371 var(--bg-code); }
+    .qs-intro { margin: 0 0 24px; color: var(--text-secondary); line-height: 1.75; }
+    .qs-result { margin-top: 18px; padding: 20px 24px; border: 1px solid var(--border-blue); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); line-height: 1.7; }
+    .qs-result strong { color: var(--navy-900); }
+    .qs-links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 14px; }
+    .qs-links a { color: var(--blue-600); font-weight: 650; text-decoration: none; }
+    .qs-links a:hover { text-decoration: underline; }
 
     /* ===== 06 Training and research ===== */
     .training-figure { max-width: 832px; margin: 0 auto clamp(24px, 3vw, 36px); }
@@ -1769,20 +1775,29 @@
   <section id="quickstart">
     <div class="container">
       <div class="section-header">
-        <h2 class="section-title">在本地接入门店销量预测流程</h2>
-        <p class="section-lead">用 vLLM 在本地启动 CastMind-M1，再通过 Harness 传入近 30 天的日销量、促销排期和往期活动记录。补货系统可以读取逐日销量预测，店长也可以查看每次调整的日期、幅度和原因。</p>
+        <h2 class="section-title">用 CastMind-M1 推演电力负荷</h2>
+        <p class="section-lead">通过 vLLM 启动模型，再用 CastMind Harness 处理负荷历史和天气、节庆情境，比较模型调整前后的 24 小时预测。</p>
       </div>
 
+      <p class="qs-intro">示例采用公开 CiK 电力负荷任务。邻近城市的节庆不影响目标城市，目标城市热浪只影响预测期中的一个小时。完整历史、Chronos-3 Base 初始预测与测试实测值均随脚本提供，运行时无需下载数据。测试实测值仅在预测完成后用于对照和计算误差。需 Python 3.11 及可运行 CastMind-M1 的 GPU 环境。</p>
       <div class="quickstart-box">
         <div class="qs-header">
           <div class="qs-tabs" id="qsTabs">
-            <button class="qs-tab active" data-qs="0" type="button">1. 安装</button>
+            <button class="qs-tab active" data-qs="0" type="button">1. 安装 Harness</button>
             <button class="qs-tab" data-qs="1" type="button">2. 启动模型</button>
-            <button class="qs-tab" data-qs="2" type="button">3. 接口示例</button>
+            <button class="qs-tab" data-qs="2" type="button">3. 运行预测</button>
+            <button class="qs-tab" data-qs="3" type="button">4. 完整 Python 代码</button>
           </div>
           <button class="qs-copy-btn" id="qsCopyBtn" type="button" aria-live="polite">复制代码</button>
         </div>
         <div class="qs-code" id="qsCode"></div>
+      </div>
+      <div class="qs-result">
+        <strong>评测参考</strong> · 该案例的公开 step51 评测中，CastMind-M1 的 24 小时 MAE 为 2.6830 kW，Chronos-3 Base 为 10.5565 kW。示例会打印当前本地运行得到的逐小时预测与 MAE，结果可能随模型服务版本和推理设置变化。
+        <div class="qs-links">
+          <a href="https://github.com/castmind/castmind/tree/main/harness/examples" target="_blank" rel="noopener">Harness 示例源码 ↗</a>
+          <a href="https://huggingface.co/USTC-AGI/CastMind-M1" target="_blank" rel="noopener">CastMind-M1 权重 ↗</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1809,7 +1824,7 @@
   </footer>
 
   <!-- ===== Interactive Scripts ===== -->
-  <script src="./i18n.js?v=25"></script>
+  <script src="./i18n.js?v=27"></script>
   <script>
     const homeUrl = new URL(window.location.href);
     homeUrl.hash = "";
@@ -2006,43 +2021,39 @@
     }
     setupViews(".bench-tabs");
 
-    // 4. Quickstart Interactive Code Tabs (Retail Promotion Scenario)
+    // 4. Quickstart Interactive Code Tabs (Electricity Load Forecast)
     const qsSnippets = [
-      `# ${translate("在 CastMind Harness 源码根目录安装")}
-python -m pip install -e .`,
-      `# ${translate("将模型路径替换为本地权重目录")}
-vllm serve ./CastMind-M1 \\
+      `# Python 3.11 or newer
+git clone https://github.com/castmind/castmind.git
+cd castmind/harness
+python -m pip install vllm jinja2 tokenizers`,
+      `# Run from a machine with sufficient GPU memory for CastMind-M1
+vllm serve USTC-AGI/CastMind-M1 \\
   --served-model-name CastMind-M1 \\
   --enable-auto-tool-choice \\
-  --tool-call-parser hermes \\
+  --reasoning-parser qwen3 \\
+  --tool-call-parser qwen3_xml \\
   --port 8000`,
-      `# ${translate("Python 接口示意")}
-from castmind import (
-    CastMindHarness, ForecastRequest
-)
-
-harness = CastMindHarness(
-    model="CastMind-M1",
-    base_url="http://localhost:8000/v1",
-    base_forecaster="chronos-3-base"
-)
-
-# ${translate("近 30 天日销量、促销排期、往期活动记录")}
-def predict(sales, schedule, past_promos):
-    result = harness.run(ForecastRequest(
-        history=sales,
-        context=schedule,
-        external_store=past_promos
-    ))
-    return (
-        result.forecast_curve,
-        result.audit_trail
-    )`
+      `# In a second terminal, from the repository root
+cd castmind/harness
+python examples/electricity_load_forecast.py`,
+      "Loading the complete example…"
     ];
+    fetch("./examples/electricity_load_forecast.py")
+      .then(response => { if (!response.ok) throw new Error("Could not load the Python example"); return response.text(); })
+      .then(source => { qsSnippets[3] = source; if (currentQs === 3) setQs(3); })
+      .catch(() => { qsSnippets[3] = translate("完整示例无法加载，请使用上方下载链接。"); if (currentQs === 3) setQs(3); });
 
     const qsCode = document.getElementById("qsCode");
     const qsTabs = document.querySelectorAll(".qs-tab");
     const qsCopyBtn = document.getElementById("qsCopyBtn");
+    const qsDownloadBtn = document.createElement("a");
+    qsDownloadBtn.className = "qs-copy-btn";
+    qsDownloadBtn.href = "./examples/electricity_load_forecast.py";
+    qsDownloadBtn.download = "electricity_load_forecast.py";
+    qsDownloadBtn.textContent = translate("下载完整 Python 示例");
+    qsDownloadBtn.style.textDecoration = "none";
+    document.querySelector(".qs-header").append(qsDownloadBtn);
     const copyLabel = translate("复制代码");
     let currentQs = 0;
 
