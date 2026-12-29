@@ -1259,8 +1259,8 @@
         <a data-resource="huggingface" href="https://huggingface.co/USTC-AGI/CastMind-M1" target="_blank" rel="noopener" class="btn btn-outline" aria-label="在 Hugging Face 查看 CastMind-M1 模型">
           <span>Hugging Face <span class="resource-kind">模型</span> ↗</span>
         </a>
-        <a data-resource="modelscope" hidden target="_blank" rel="noopener" class="btn btn-outline" aria-label="在 ModelScope 查看 CastMind 模型">
-          <span>ModelScope 模型 ↗</span>
+        <a data-resource="modelscope" href="https://modelscope.cn/models/USTC-AGI/CastMind-M1/files" target="_blank" rel="noopener" class="btn btn-outline" aria-label="在魔搭社区查看 CastMind-M1 模型">
+          <span><span>魔搭社区</span> <span class="resource-kind">模型</span> ↗</span>
         </a>
         <a href="#cases" class="btn btn-ghost">
           <span>查看行业案例</span>
@@ -1796,7 +1796,8 @@
         <strong>评测参考</strong> · 该案例的公开 step51 评测中，CastMind-M1 的 24 小时 MAE 为 2.6830 kW，Chronos-3 Base 为 10.5565 kW。示例会打印当前本地运行得到的逐小时预测与 MAE，结果可能随模型服务版本和推理设置变化。
         <div class="qs-links">
           <a href="https://github.com/castmind/castmind/tree/main/harness/examples" target="_blank" rel="noopener">Harness 示例源码 ↗</a>
-          <a href="https://huggingface.co/USTC-AGI/CastMind-M1" target="_blank" rel="noopener">CastMind-M1 权重 ↗</a>
+          <a data-resource="huggingface" href="https://huggingface.co/USTC-AGI/CastMind-M1" target="_blank" rel="noopener">Hugging Face 权重 ↗</a>
+          <a data-resource="modelscope" href="https://modelscope.cn/models/USTC-AGI/CastMind-M1/files" target="_blank" rel="noopener">魔搭社区权重 ↗</a>
         </div>
       </div>
     </div>
@@ -1824,7 +1825,7 @@
   </footer>
 
   <!-- ===== Interactive Scripts ===== -->
-  <script src="./i18n.js?v=27"></script>
+  <script src="./i18n.js?v=28"></script>
   <script>
     const homeUrl = new URL(window.location.href);
     homeUrl.hash = "";
@@ -1834,7 +1835,7 @@
     const resourceLinks = {
       github: "https://github.com/castmind/castmind",
       huggingface: "https://huggingface.co/USTC-AGI/CastMind-M1",
-      modelscope: ""
+      modelscope: "https://modelscope.cn/models/USTC-AGI/CastMind-M1/files"
     };
     document.querySelectorAll("[data-resource]").forEach(link => {
       const url = resourceLinks[link.dataset.resource]?.trim();
