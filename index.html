@@ -86,6 +86,7 @@
       font-size: 1.15rem;
       color: var(--navy-900);
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
     .brand-logo {
       display: block;
@@ -1152,6 +1153,7 @@
       html { scroll-padding-top: 59px; }
       .container { padding: 0 18px; }
       .nav-inner { height: 58px; gap: 10px; }
+      .brand { gap: 6px; font-size: 1rem; }
       .section-lead { font-size: 1rem; margin-top: 16px; }
       .section-kicker { font-size: 0.73rem; margin-bottom: 10px; }
       .hero-results > div { padding: 16px 6px; }
@@ -1219,7 +1221,8 @@
   <header class="navbar">
     <div class="container nav-inner">
       <a href="#overview" class="brand">
-        <img class="brand-logo" src="assets/castmind-nav-logo.jpg" width="1080" height="1080" alt="星思">
+        <img class="brand-logo" src="assets/castmind-nav-logo.jpg" width="1080" height="1080" alt="">
+        <span>星思CastMind</span>
       </a>
 
       <nav aria-label="主导航">
@@ -1386,7 +1389,7 @@
     <div class="container">
       <div class="section-header">
         <h2 class="section-title">模型家族</h2>
-        <p class="section-lead family-intro"><strong>从多模态语义理解，到慢思考认知推理，再到智能体自主交互</strong>三层模型递进演化，以共享的 Harness 连接运行、验证与反馈。</p>
+        <p class="section-lead family-intro"><strong>从多模态语义理解，到慢思考认知推理，再到智能体自主交互</strong></p>
       </div>
 
       <div class="release-grid model-family-grid">
@@ -1448,8 +1451,8 @@
 
         <article class="release-card family-card family-harness">
           <div>
-            <div class="family-type" lang="en">Agent Runtime · Intelligence Infrastructure</div>
-            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span>CastMind-Harness</h3>
+            <div class="family-type" lang="en">CastMind-Harness</div>
+            <h3 lang="en"><span class="release-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span>CastClaw</h3>
             <p class="family-tagline">共享运行与进化底座</p>
             <p class="family-description">贯穿 Base、Reasoner 与 Agentic，连接模型、数据、知识、工具与环境。</p>
             <ul class="family-tags" lang="en">
@@ -1564,6 +1567,7 @@
           </div>
           <div class="paper-venue">
             <a class="paper-link" href="https://arxiv.org/abs/2511.08947" target="_blank" rel="noopener" aria-label="AlphaCast · arXiv">arXiv ↗</a>
+            <div class="venue-name">ACM CIKM2026</div>
           </div>
         </article>
 
@@ -1578,6 +1582,22 @@
           </div>
           <div class="paper-venue">
             <a class="paper-link" href="https://arxiv.org/abs/2611.15262" target="_blank" rel="noopener" aria-label="CastWorld · arXiv">arXiv ↗</a>
+          </div>
+        </article>
+
+        <article class="paper-row">
+          <div>
+            <h4 class="paper-name" lang="en">CastClaw</h4>
+            <p class="paper-topic">人机协同时序预测</p>
+          </div>
+          <div class="paper-desc">
+            <p class="paper-title" lang="en">CastClaw: A Human-in-the-Loop Autonomous Agent for Industry Time-Series Forecasting</p>
+            <p>结合用户反馈、情境检索和工具调用，验证并修正预测，同时记录关键依据。</p>
+          </div>
+          <div class="paper-venue">
+            <a class="paper-link" href="https://arxiv.org/abs/2608.30976" target="_blank" rel="noopener" aria-label="CastClaw · arXiv">arXiv ↗</a>
+            <div class="venue-name">IEEE ICDM2026</div>
+            <div class="venue-status">Demo Track</div>
           </div>
         </article>
       </section>
@@ -1717,7 +1737,7 @@
               <canvas class="case-domain-icon" data-domain="industry" width="72" height="72" aria-hidden="true"></canvas>
               <small lang="en">INDUSTRY</small>
             </div>
-            <h4>工业运维</h4>
+            <h4>设备运维</h4>
             <p>从传感器与运行记录中发现异常，追踪设备状态演化。</p>
             <canvas class="case-domain-wave" width="660" height="110" aria-hidden="true"></canvas>
           </article>
@@ -1825,7 +1845,7 @@
   </footer>
 
   <!-- ===== Interactive Scripts ===== -->
-  <script src="./i18n.js?v=28"></script>
+  <script src="./i18n.js?v=29"></script>
   <script>
     const homeUrl = new URL(window.location.href);
     homeUrl.hash = "";
