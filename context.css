@@ -1,0 +1,124 @@
+.solar-example {
+  --station-a: var(--blue-600);
+  --station-b: #ce650f;
+  margin: 32px 0 var(--block-gap);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  --inset: clamp(18px, 2.4vw, 30px);
+}
+.example-heading, .sky-controls, .sky-options, .chart-header, .time-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.example-heading { padding: 22px var(--inset); flex-wrap: wrap; gap: 16px; }
+.example-heading h2, .context-factors h2 {
+  color: var(--navy-900);
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.sky-controls { gap: 12px; color: var(--text-secondary); font-size: 0.9rem; }
+.sky-options { padding: 4px; background: var(--bg-subtle); border-radius: 10px; }
+.sky-options label { cursor: pointer; position: relative; }
+.sky-options input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.sky-options span { display: block; padding: 6px 13px; font-weight: 600; border-radius: 7px; }
+.sky-options label:hover span { color: var(--blue-600); }
+.sky-options input:checked + span { color: white; background: var(--blue-600); }
+.sky-options input:focus-visible + span { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+
+.solar-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: clamp(20px, 3vw, 44px);
+  padding: 0 var(--inset) var(--inset);
+}
+.stations { align-self: center; border-radius: var(--radius-md); background: var(--bg-page); overflow: hidden; }
+.landscape { display: block; width: 100%; }
+[data-sky="clear"] .cloud-cover { display: none; }
+[data-sky="passing"] .cloud-cover { transform: translateX(70px); }
+.station-labels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding-block: 12px;
+  text-align: center;
+  color: var(--navy-800);
+  font-size: clamp(0.8rem, 1.2vw, 0.92rem);
+  font-weight: 600;
+}
+.station-labels > span::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  border-top: 3px solid var(--station-a);
+  margin-right: 8px;
+  vertical-align: 0.25em;
+}
+.station-labels > span + span::before { border-top: 3px dashed var(--station-b); }
+.power-chart {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 0 6px 32px 0;
+}
+.chart-header { margin-bottom: 12px; }
+.chart-header span:first-child { font-weight: 600; color: var(--navy-800); }
+.plot { flex: 1; min-height: 178px; position: relative; }
+.plot svg { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.plot path { vector-effect: non-scaling-stroke; }
+.power-lines { fill: none; stroke-width: 3; stroke-linecap: round; }
+.clear-line { stroke: var(--station-a); }
+.cloud-line { stroke: var(--station-b); stroke-dasharray: 7 6; }
+.history-label { position: absolute; top: 4%; left: 2%; }
+.time-axis {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.time-axis span:nth-child(2) { position: absolute; left: 33.333%; transform: translateX(-50%); }
+.time-axis span:nth-child(3) { position: absolute; left: 66.667%; transform: translateX(-50%); }
+.solar-example figcaption {
+  padding: 16px var(--inset);
+  background: var(--bg-subtle);
+  color: var(--navy-800);
+  line-height: 1.8;
+}
+.context-factors p, .solar-example figcaption { text-align: justify; text-wrap: pretty; }
+.factor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 24px;
+  color: var(--text-secondary);
+  line-height: 1.85;
+  gap: 20px;
+}
+.factor-grid > div + div { padding-left: 24px; border-left: 1px solid var(--border-light); }
+.factor-grid h3 { color: var(--navy-800); font-size: 1.04rem; margin-bottom: 8px; }
+.factor-grid .equation { color: var(--navy-900); font: italic 1.25rem/1.5 Georgia, serif; }
+.context-takeaway { color: var(--text-secondary); line-height: 1.85; }
+.context-references { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 22px; color: var(--text-muted); font-size: 0.84rem; }
+.context-references a:hover { color: var(--blue-600); text-decoration: underline; }
+@media (max-width: 860px) {
+  .solar-visual { grid-template-columns: minmax(0, 1fr); }
+  .stations { width: 100%; max-width: 500px; justify-self: center; }
+  .factor-grid { grid-template-columns: 1fr; }
+  .factor-grid > div + div { padding-left: 0; border-left: none; }
+  .factor-grid h3 { margin-bottom: 4px; }
+}
+@media (max-width: 520px) {
+  .example-heading { padding-block: 16px; }
+  .sky-controls { gap: 6px; font-size: 0.82rem; }
+  .sky-options span { padding: 7px 8px; }
+  .power-chart { font-size: 0.78rem; padding-right: 0; }
+  .station-labels > span::before { width: 13px; margin-right: 5px; }
+  .plot { min-height: 142px; }
+  .solar-example figcaption { font-size: 0.94rem; }
+}
+@media (max-width: 370px) {
+  .sky-controls { font-size: 0.76rem; }
+  .sky-options span { padding-inline: 6px; }
+  .station-labels { font-size: 0.75rem; }
+}
